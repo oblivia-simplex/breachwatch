@@ -1,0 +1,156 @@
+{
+ "tables": {
+  "actor_aliases": {
+   "rows": 4846,
+   "columns": [
+    "alias_key",
+    "canonical"
+   ],
+   "parts": 1
+  },
+  "actors": {
+   "rows": 3197,
+   "columns": [
+    "canonical",
+    "kind",
+    "country",
+    "aliases",
+    "description",
+    "sources"
+   ],
+   "parts": 1
+  },
+  "context_series": {
+   "rows": 340,
+   "columns": [
+    "series",
+    "period",
+    "value",
+    "unit",
+    "breakdown",
+    "source",
+    "url",
+    "note"
+   ],
+   "parts": 1
+  },
+  "cve_intel": {
+   "rows": 164,
+   "columns": [
+    "cve",
+    "published",
+    "first_exploited",
+    "kev_date_added",
+    "ransomware_use",
+    "vendor",
+    "product",
+    "fetched_at"
+   ],
+   "parts": 1
+  },
+  "facts": {
+   "rows": 334981,
+   "columns": [
+    "id",
+    "source_record_id",
+    "field",
+    "value",
+    "qualifier",
+    "method",
+    "confidence",
+    "evidence"
+   ],
+   "parts": 12
+  },
+  "llm_usage": {
+   "rows": 2450,
+   "columns": [
+    "id",
+    "at",
+    "model",
+    "purpose",
+    "calls",
+    "input_tokens",
+    "output_tokens",
+    "cost_usd"
+   ],
+   "parts": 1
+  },
+  "runs": {
+   "rows": 76,
+   "columns": [
+    "id",
+    "task",
+    "started_at",
+    "finished_at",
+    "status",
+    "n_new",
+    "n_updated",
+    "error"
+   ],
+   "parts": 1
+  },
+  "source_records": {
+   "rows": 71950,
+   "columns": [
+    "id",
+    "source",
+    "source_key",
+    "url",
+    "org_name",
+    "org_domain",
+    "event_date",
+    "reported_date",
+    "title",
+    "body",
+    "payload",
+    "content_hash",
+    "first_seen",
+    "last_seen",
+    "extracted_hash",
+    "llm_hash",
+    "incident_id",
+    "event_precision"
+   ],
+   "parts": 72
+  },
+  "vuln_cves": {
+   "rows": 5542,
+   "columns": [
+    "cve",
+    "published",
+    "catalogs",
+    "kev_date_added",
+    "first_evidence",
+    "first_xdb",
+    "p0_patched",
+    "ransomware",
+    "vendor",
+    "product",
+    "timing",
+    "basis",
+    "days_to_exploit",
+    "days_to_xdb",
+    "year"
+   ],
+   "parts": 1
+  },
+  "vuln_meta": {
+   "rows": 4,
+   "columns": [
+    "key",
+    "value"
+   ],
+   "parts": 1
+  },
+  "vuln_published": {
+   "rows": 5549,
+   "columns": [
+    "cve",
+    "published",
+    "fetched_at"
+   ],
+   "parts": 1
+  }
+ }
+}
