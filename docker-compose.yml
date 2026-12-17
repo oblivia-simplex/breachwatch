@@ -1,0 +1,106 @@
+# BreachWatch on a public server: dashboard + scheduled updater + Caddy (automatic HTTPS).
+#
+#   1. Edit breachwatch.toml (at least [server] domain).
+#   2. Put API keys in .api-keys/, one file per key, as named in breachwatch.toml.
+#   3. docker compose up -d --build
+#
+# On first start the `init` service builds data/breachwatch.db from the committed
+# snapshot/ (JSON Lines), so the server starts with all history and the LLM spend
+# ledger. Keep ./data on local disk: SQLite's locking doesn't work over network
+# filesystems.
+
+x-app: &app
+  build: .
+  image: breachwatch:latest
+  restart: unless-stopped
+  # Optional overrides of breachwatch.toml settings, e.g. BREACHWATCH_DOMAIN=...
+  env_file:
+    - path: .env
+      required: false
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  init:
+    <<: *app
+    restart: "no"
+    command: ["breachwatch", "db", "init"]
+    volumes:
+      - ./data:/app/data
+      - ./snapshot:/app/snapshot:ro
+      - ./breachwatch.toml:/app/breachwatch.toml:ro
+    healthcheck:
+      disable: true
+
+  web:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    command: ["breachwatch", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      BREACHWATCH_PUBLIC: "1"
+    # The internet-facing process gets no API keys and opens the database read-only.
+    # ./data stays mounted read-write only because SQLite readers of a WAL database
+    # must update its shared-memory index file.
+    volumes:
+      - ./data:/app/data
+      - ./breachwatch.toml:/app/breachwatch.toml:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 1g
+    expose:
+      - "8000"
+
+  updater:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    # `update` every [schedule] update_interval_hours; a failed round is logged and retried.
+    command: ["breachwatch", "schedule"]
+    volumes:
+      - ./data:/app/data
+      - ./breachwatch.toml:/app/breachwatch.toml:ro
+      - ./.api-keys:/app/.api-keys:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 2g
+    healthcheck:
+      disable: true
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    # The domain comes from breachwatch.toml ([server] domain), or BREACHWATCH_DOMAIN in .env.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        d="$${BREACHWATCH_DOMAIN:-$$(sed -n 's/^[[:space:]]*domain[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/breachwatch.toml | head -1)}"
+        export BREACHWATCH_DOMAIN="$${d:-localhost}"
+        echo "serving $$BREACHWATCH_DOMAIN"
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./breachwatch.toml:/etc/breachwatch.toml:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

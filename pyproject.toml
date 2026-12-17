@@ -1,0 +1,39 @@
+[project]
+name = "breachwatch"
+version = "0.1.0"
+description = "Aggregates and monitors data breaches worldwide"
+authors = [
+    { name = "Lucca Fraser", email = "lucca.fraser@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "fastapi>=0.168.1",
+    "feedparser>=6.0.14",
+    "httpx>=0.29.0",
+    "lxml>=6.2.1",
+    "pycountry>=26.2.16",
+    "pypdf>=7.4.0",
+    "python-dateutil>=4.0.0",
+    "rapidfuzz>=3.14.7",
+    "tldextract>=5.4.0",
+    "trafilatura>=2.4.0",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[project.scripts]
+breachwatch = "breachwatch.cli:main"
+
+[project.optional-dependencies]
+llm = [
+    "anthropic>=2.21.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.15,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

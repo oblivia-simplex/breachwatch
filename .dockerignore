@@ -1,0 +1,14 @@
+# Keys and data never go into the image: keys are mounted from .api-keys/ into the
+# updater only, data and the snapshot are mounted volumes (see docker-compose.yml).
+.api-keys/
+.env
+data/
+snapshot/
+.venv/
+**/__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+tests/
+deploy/
+.git/

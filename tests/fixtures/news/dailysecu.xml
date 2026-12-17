@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+		<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:admin="http://webns.net/mvcb/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+		<channel>
+			<title>데일리시큐 - 전체기사</title>
+			<link>https://www.dailysecu.com</link>
+			<description>데일리시큐</description>
+			<language>ko</language>
+			<copyright>Copyright (c) https://www.dailysecu.com All rights reserved</copyright>
+			<lastBuildDate>2026-12-17 04:05:13</lastBuildDate>
+		<item>
+			<title>[단독] 다크웹에 '국내 대형 물류 운송 기업 배송정보 1천만건 판매’ 게시물 등장…진위 여부 파악 필요</title>
+			<link>https://www.dailysecu.com/news/articleView.html?idxno=210287</link>
+			<description><![CDATA[국내 대형 종합물류기업의 택배 배송 관련 데이터 1,000만건을 확보했다는 주장이 해외 해킹 포럼에 올라왔다.게시자는 발송인과 수취인의 개인정보, 운송장번호, 물류 처리 내역 등이 담긴 샘플을 공개하고 판매에 나섰다. 다만 해당 데이터가 실제 해당 기업에서 유출된 자료인지는 확인되지 않아 신속한 사실관계 조사가 필요하다.16일 씨엔시큐리티 사이버 위협 인텔리전스 플랫폼 더스트아이(DustEYE)는 이날 오전 9시 50분(한국시간) 해외 해킹 포럼에 게시된 내용을 오전 11시 50분 탐지했다.‘모더(modder)’라는 닉네임을 사용하]]></description>
+			<author><![CDATA[길민권 기자]]></author>
+			<pubDate>2026-12-16 17:28:11</pubDate>
+			</item>
+<item>
+			<title>티맥스티베로, 기업 AI 성과 위한 4대 요건 제시…DB 기반 ‘아울AI’ 소개</title>
+			<link>https://www.dailysecu.com/news/articleView.html?idxno=210286</link>
+			<description><![CDATA[통합 데이터베이스 플랫폼 기업 티맥스티베로(대표 박경희)가 오는 17일 열리는 ‘AI·클라우드 네이티브 서밋 2026’ 웨비나에서 ‘일하는 AI의 조건, 그리고 데이터베이스’를 주제로 DB 기반 업무용 AI 플랫폼 ‘아울AI(OwlAI)’를 소개한다.티맥스티베로는 개인의 AI 활용이 빠르게 확산되고 있지만 조직의 실질적인 업무 성과로는 충분히 이어지지 못하고 있다는 점에 주목했다. 기업이 축적한 핵심 업무 데이터 대부분이 DB에 저장돼 있지만 AI가 이를 제대로 활용하지 못하고 있기 때문이다.이에 기업 AI가 실질적인 성과를 창출하]]></description>
+			<author><![CDATA[우진영 기자]]></author>
+			<pubDate>2026-12-16 15:42:28</pubDate>
+			</item>
+<item>
+			<title>티오리 진트(Xint), 24년간 숨어 있던 오라클 DB 치명적 제로데이 발견</title>
+			<link>https://www.dailysecu.com/news/articleView.html?idxno=210285</link>
+			<description><![CDATA[AI 기반 오펜시브 사이버보안 기업 티오리(Theori, 대표 박세준)는 자율형 AI 보안 플랫폼 진트(Xint) 연구팀이 오라클 데이터베이스에서 인증 없이 원격 코드 실행이 가능한 치명적 제로데이 취약점 ‘오라클24쉘(Oracle24Shell)’을 발견했다고 16일 밝혔다.해당 취약점은 CVE-2026-127507로 분류됐으며, 취약점 심각도 평가인 CVSS 점수는 9.8점이다. 2002년 출시된 9.2.0.1 버전부터 최신 23.26.3.0.0 버전까지 약 24년간 존재해 온 것으로 파악됐다.특히 오라클 데이터베이스의 기본 설정]]></description>
+			<author><![CDATA[길민권 기자]]></author>
+			<pubDate>2026-12-16 15:36:36</pubDate>
+			</item>
+<item>
+			<title>효성에프엠에스 해킹 여파 확산…테이블오더 업체 메뉴잇 고객정보 유출</title>
+			<link>https://www.dailysecu.com/news/articleView.html?idxno=210284</link>
+			<description><![CDATA[자동이체 및 전자결제 서비스 기업 효성에프엠에스(효성FMS)의 해킹 사고가 고객사 개인정보 유출로 이어지고 있다. 테이블오더 서비스 기업 메뉴잇(MENUIT)은 결제 업무를 위탁한 효성에프엠에스의 침해사고로 고객 개인정보가 유출됐다고 지난 7일 공식 홈페이지를 통해 밝혔다.이번 사고는 지난 11월 28일 오전 11시 9분경 효성에프엠에스와 연동된 프로그램의 접근정보가 외부에 노출되고, 이를 이용한 비정상적인 시스템 접근이 발생하면서 비롯됐다.유출 대상은 메뉴잇 서비스 이용요금을 자동이체 또는 카드 정기결제로 납부하는 고객이다. 효성]]></description>
+			<author><![CDATA[길민권 기자]]></author>
+			<pubDate>2026-12-16 14:55:37</pubDate>
+			</item>
+</channel>
+</rss>

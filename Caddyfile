@@ -1,0 +1,21 @@
+# Public front door: HTTPS (Let's Encrypt, automatic for a real domain), compression,
+# security headers, then the dashboard. Set BREACHWATCH_DOMAIN in .env.
+{$BREACHWATCH_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Same-origin app; fonts from Google Fonts; inline style attributes from React.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# The interactive API explorer isn't needed publicly; the JSON API stays open.
+	@docs path /docs* /redoc* /openapi.json
+	respond @docs 404
+
+	reverse_proxy web:8000
+}
