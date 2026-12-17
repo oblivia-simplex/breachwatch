@@ -1,8 +1,13 @@
-# BreachWatch on a public server: dashboard + scheduled updater + Caddy (automatic HTTPS).
+# BreachWatch on a public server: dashboard + scheduled updater, and optionally Caddy.
 #
 #   1. Edit breachwatch.toml (at least [server] domain).
 #   2. Put API keys in .api-keys/, one file per key, as named in breachwatch.toml.
-#   3. docker compose up -d --build
+#   3. Either
+#        docker compose up -d --build
+#      behind a web server you already run (nginx, Apache, Traefik): the dashboard
+#      listens on 127.0.0.1:${BREACHWATCH_PORT:-8000} for it to proxy to; or
+#        docker compose --profile caddy up -d --build
+#      on a server with nothing on ports 80/443: Caddy takes them and handles HTTPS.
 #
 # On first start the `init` service builds data/breachwatch.db from the committed
 # snapshot/ (JSON Lines), so the server starts with all history and the LLM spend
@@ -64,8 +69,10 @@ services:
     tmpfs:
       - /tmp
     mem_limit: 1g
-    expose:
-      - "8000"
+    # Loopback only: reachable by a reverse proxy on this host, not from the internet.
+    # Set BREACHWATCH_PORT in .env to change it.
+    ports:
+      - "127.0.0.1:${BREACHWATCH_PORT:-8000}:8000"
 
   updater:
     <<: *app
@@ -85,7 +92,9 @@ services:
     healthcheck:
       disable: true
 
+  # Only with `--profile caddy`, for servers where nothing else serves 80/443.
   caddy:
+    profiles: ["caddy"]
     image: caddy:2.10.2-alpine
     depends_on:
       - web

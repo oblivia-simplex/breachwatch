@@ -134,7 +134,7 @@ uv run breachwatch config
 | `init` | On first start, builds `data/breachwatch.db` from the committed `snapshot/`, then exits |
 | `web` | The dashboard and read-only JSON API: no API keys, read-only database connection, read-only filesystem |
 | `updater` | `breachwatch schedule`: an update every `[schedule] update_interval_hours` |
-| `caddy` | The public front door on 80/443: automatic Let's Encrypt HTTPS, compression, security headers, no `/docs` |
+| `caddy` | Optional (`--profile caddy`): the public front door on 80/443 with automatic Let's Encrypt HTTPS, for servers that don't already run a web server |
 
 On the server:
 
@@ -144,12 +144,32 @@ $EDITOR breachwatch.toml          # [server] domain, budgets, schedule
 mkdir -p .api-keys && chmod 700 .api-keys
 echo -n 'sk-...' > .api-keys/deepseek-api-key   # and the others you use
 chmod 600 .api-keys/*
-docker compose up -d --build     # init hands ./data to the app user (uid 1000) itself
+docker compose up -d --build     # add --profile caddy on a bare server (below)
 docker compose logs -f init updater
 ```
 
-Point the domain's DNS at the server and open ports 80 and 443 first; Caddy needs
-them to obtain the certificate.
+**Behind a web server you already run** (the default): the dashboard listens on
+`127.0.0.1:8000` (set `BREACHWATCH_PORT` in `.env` to change it). Proxy your site to
+it, e.g. for nginx with certbot:
+
+```nginx
+server {
+    server_name breachwatch.example.org;
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+    }
+    location ~ ^/(docs|redoc|openapi\.json) { return 404; }
+    listen 443 ssl;  # certbot fills in the certificate lines
+}
+```
+
+**On a bare server**, let Caddy take ports 80/443 and get the certificate itself:
+`docker compose --profile caddy up -d --build`. Point the domain's DNS at the server
+and open ports 80 and 443 first.
 
 **The database ships with the repo.** `snapshot/` holds every table as JSON Lines
 (chunked, sorted by row id, so git stores small diffs), including the LLM spend
