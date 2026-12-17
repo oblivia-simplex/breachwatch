@@ -144,8 +144,7 @@ $EDITOR breachwatch.toml          # [server] domain, budgets, schedule
 mkdir -p .api-keys && chmod 700 .api-keys
 echo -n 'sk-...' > .api-keys/deepseek-api-key   # and the others you use
 chmod 600 .api-keys/*
-mkdir -p data && sudo chown 1000:1000 data       # the containers run as uid 1000
-docker compose up -d --build
+docker compose up -d --build     # init hands ./data to the app user (uid 1000) itself
 docker compose logs -f init updater
 ```
 

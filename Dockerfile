@@ -27,6 +27,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     PATH=/app/.venv/bin:$PATH \
     BREACHWATCH_ROOT=/app \
     BREACHWATCH_DATA=/app/data \
+    TLDEXTRACT_CACHE=/tmp/tldextract \
     PYTHONUNBUFFERED=1
 
 # Dependencies first, so code changes don't reinstall them.

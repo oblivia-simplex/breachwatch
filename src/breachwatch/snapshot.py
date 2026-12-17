@@ -12,6 +12,7 @@ data, so spend caps stay accurate on the new machine.
 
 import json
 import logging
+import os
 import shutil
 import sqlite3
 from pathlib import Path
@@ -69,6 +70,9 @@ def import_(db_path: Path, src: Path) -> int:
     if db_path.exists():
         raise FileExistsError(f"{db_path} exists; move it aside first")
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    if not os.access(db_path.parent, os.W_OK):
+        raise PermissionError(f"{db_path.parent} isn't writable by uid {os.getuid()}; "
+                              f"on the host: chown -R {os.getuid()}:{os.getgid()} <data dir>")
     tmp = db_path.with_name(db_path.name + ".importing")
     tmp.unlink(missing_ok=True)
     conn = sqlite3.connect(tmp)
