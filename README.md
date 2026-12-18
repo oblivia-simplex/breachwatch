@@ -302,3 +302,48 @@ Points that constrain how Breachcomber can be shared:
   require a "Source: Ransomware.live" credit with a link wherever its data is shown.
 * `snapshot/` holds full article and notice-letter text and raw ransomware.live records. Keep the
   repository private, or strip `body` and the ransomware.live payloads before publishing it.
+
+## Manual state lists
+
+Texas, Maine, Oregon and Rhode Island publish breach notices but forbid or block automated
+access, so Breachcomber imports files a person exports from a browser into
+`data/manual/<source>/`. Keep older files (repeated rows are merged); Texas drops notices
+after a year, so export it every month or two.
+
+| Source | Page | Folder |
+|---|---|---|
+| Texas AG | https://oag.my.site.com/datasecuritybreachreport/apex/DataSecurityReportsPage | `data/manual/tx_ag/` |
+| Maine AG | https://www.maine.gov/agviewer/content/ag/985235c7-cb95-4be2-8792-a1252b4f8318/list.html | `data/manual/me_ag/` |
+| Oregon DOJ | https://justice.oregon.gov/consumer/DataBreach/ (empty search lists all) | `data/manual/or_doj/` |
+| Rhode Island AG | https://riag.ri.gov/news-events/data-breach-notifications | `data/manual/ri_ag/` |
+
+These pages fill their tables with JavaScript, so "Save page" captures an empty table.
+Instead, once the list has loaded, paste this in the DevTools console (set `NAME`). It
+exports the largest table on the page, every row of a paged DataTables table included,
+with each row's link:
+
+```js
+(() => {
+  const NAME = 'tx_ag'; // tx_ag, me_ag, or_doj or ri_ag
+  const jq = window.jQuery || window.$j;
+  const text = (c) => c.innerText.replace(/\s+/g, ' ').trim();
+  const tables = [...document.querySelectorAll('table')].map((tbl) => {
+    const dt = jq && jq.fn && jq.fn.dataTable && jq.fn.dataTable.isDataTable(tbl) ? jq(tbl).DataTable() : null;
+    const trs = dt ? dt.rows().nodes().toArray() : [...tbl.querySelectorAll('tbody tr, tr')].filter((tr) => tr.querySelector('td'));
+    const headCells = dt ? dt.columns().header().toArray() : [...(tbl.querySelector('thead tr, tr') || { cells: [] }).cells];
+    const head = [...headCells.map(text), 'Link'];
+    const rows = trs.map((tr) => [...[...tr.cells].map(text), tr.querySelector('a[href]')?.href ?? '']);
+    return { head, rows };
+  }).filter((t) => t.rows.length);
+  if (!tables.length) return console.error('No table with rows found: wait for the list to load, or show the full list first');
+  const { head, rows } = tables.sort((a, b) => b.rows.length - a.rows.length)[0];
+  const csv = [head, ...rows].map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `${NAME}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.csv`;
+  a.click();
+  console.log(`Exported ${rows.length} rows; columns: ${head.join(' | ')}`);
+})();
+```
+
+If a list loads one page at a time, run it on each page; the files are timestamped.

@@ -22,6 +22,7 @@ import io
 import logging
 import re
 import zipfile
+from urllib.parse import urljoin
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -61,7 +62,23 @@ def html_tables(data: bytes) -> list[list[list[str]]]:
         rows = [[" ".join(c.get_text(" ", strip=True).split()) for c in tr.find_all(["th", "td"])]
                 for tr in t.find_all("tr")]
         tables.append([r for r in rows if any(r)])
+    if not tables:
+        tables = [link_list(soup)]
     return tables
+
+
+_DATED_LINK = re.compile(r"^(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s+(.+)$")
+
+
+def link_list(soup: BeautifulSoup) -> list[list[str]]:
+    """Some portals (Rhode Island) list notices as links, "01.03.25 Norwex USA Data Breach",
+    instead of a table; read them as a Date | Organization name | Link table."""
+    out = [["Date", "Organization name", "Link"]]
+    for a in soup.find_all("a", href=True):
+        m = _DATED_LINK.match(" ".join(a.get_text(" ", strip=True).split()))
+        if m:
+            out.append([m.group(1), m.group(2), a["href"]])
+    return out
 
 
 def csv_tables(data: bytes) -> list[list[list[str]]]:
@@ -110,7 +127,23 @@ def xlsx_tables(data: bytes) -> list[list[list[str]]]:
                 if cells:
                     rows.append([cells.get(i, "") for i in range(max(cells) + 1)])
             tables.append([r for r in rows if any(r)])
+    if not tables:
+        tables = [link_list(soup)]
     return tables
+
+
+_DATED_LINK = re.compile(r"^(\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\s+(.+)$")
+
+
+def link_list(soup: BeautifulSoup) -> list[list[str]]:
+    """Some portals (Rhode Island) list notices as links, "01.03.25 Norwex USA Data Breach",
+    instead of a table; read them as a Date | Organization name | Link table."""
+    out = [["Date", "Organization name", "Link"]]
+    for a in soup.find_all("a", href=True):
+        m = _DATED_LINK.match(" ".join(a.get_text(" ", strip=True).split()))
+        if m:
+            out.append([m.group(1), m.group(2), a["href"]])
+    return out
 
 
 def tables(path: Path) -> list[list[list[str]]]:
@@ -128,10 +161,16 @@ def tables(path: Path) -> list[list[list[str]]]:
 
 # --- rows ---------------------------------------------------------------------------
 
+# Portals mark re-filed notices in the name: "Conduent Business Services, LLC (revised submission)".
+_NOTICE_LABEL = re.compile(r"\s*\((?:revised|amended|updated|supplemental)(?: submission| notice)?\)\s*$", re.I)
+
+
 def to_date(text: str | None) -> str | None:
     """ISO date from "12/09/2026", "2026-12-09", "December 9, 2026", an Excel serial, or
     the first date of a range; None for blanks and notes."""
-    s = (text or "").strip()
+    # Oregon fills unknown dates with "1/1/0001" (a blank .NET date) or "1/1/2001", sometimes
+    # ahead of the real one: "1/1/0001, 7/16/2026 - 7/23/2026".
+    s = re.sub(r"\b0?1/0?1/[02]001\b\s*(?:-\s*0?1/0?1/[02]001\b)?[,;]?", "", text or "").strip()
     if not s:
         return None
     if re.fullmatch(r"\d{5}(\.\d+)?", s):  # Excel date serial
@@ -142,7 +181,13 @@ def to_date(text: str | None) -> str | None:
             return date(int(m[1]), int(m[2]), int(m[3])).isoformat()
         except ValueError:
             return None
-    return mdy(s) or date_span(s)[0]
+    if m := re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})", s):  # US order with dots: "01.03.25"
+        try:
+            return date(int(m[3]) + (2000 if len(m[3]) == 2 else 0), int(m[1]), int(m[2])).isoformat()
+        except ValueError:
+            return None
+    found = mdy(s) or date_span(s)[0]
+    return found if found and found >= "1990" else None
 
 
 def _norm(h: str) -> str:
@@ -221,13 +266,15 @@ class ManualPortal(Source):
     agency = ""
     page = ""
     columns: dict[str, tuple[str, ...]] = {}
+    # Words a portal appends to the organization's name ("Data Breach"), stripped for matching.
+    name_suffix = re.compile(r"(?!)")
 
     def fetch(self, since):
         # `since` is ignored: a file dropped in today can hold notices from any date,
         # and reading local files costs nothing. Unchanged records aren't rewritten.
         seen = set()
         for r in rows(self.name, self.columns):
-            name = r["name"].strip().rstrip(",")
+            name = self.name_suffix.sub("", _NOTICE_LABEL.sub("", r["name"])).strip().rstrip(",")
             reported, breach = to_date(r.get("reported")), to_date(r.get("breach"))
             if not reported or reported < START_DATE:
                 continue
@@ -246,7 +293,7 @@ class ManualPortal(Source):
                 org_name=name,
                 event_date=breach,
                 reported_date=reported,
-                url=self.page,
+                url=urljoin(self.page, r["link"]) if r.get("link") else self.page,
                 title=f"{name} notified {STATES[self.state]} residents of a breach",
             )
 
@@ -263,7 +310,7 @@ class ManualPortal(Source):
         return facts
 
 
-STATES = {"TX": "Texas", "ME": "Maine", "OR": "Oregon"}
+STATES = {"TX": "Texas", "ME": "Maine", "OR": "Oregon", "RI": "Rhode Island"}
 
 
 def count_cell(text: str | None) -> int | None:

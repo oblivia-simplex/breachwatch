@@ -23,7 +23,7 @@ US_FROM, US_TO = "2024-01-01", "2025-06-30"
 COUNTRY_FROM, COUNTRY_TO = "2024-01-01", "2025-12-31"
 # Official notices that name the breached organization.
 NOTICES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker", "tw_mops", "br_cvm",
-           "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj")
+           "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj", "ri_ag")
 MIN_GROUP = 40  # claims needed before a group's rate is shown
 NATIONAL_CSV = config.ROOT / "reference" / "national_breach_reports.csv"
 # One official ransomware count per country, chosen to be as close as possible to "one report

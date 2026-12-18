@@ -723,7 +723,7 @@ export default function App() {
             Breach data includes <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a> (CC BY 4.0);
             leak-site claims — Source: <a href="https://ransomware.live" target="_blank" rel="noreferrer">Ransomware.live</a> (non-commercial
             use); <a href="https://github.com/vz-risk/VCDB" target="_blank" rel="noreferrer">VERIS Community Database</a> (CC BY-SA 4.0,
-            adapted); US state AG and consumer-protection breach portals (CA, DE, IA, IN, MA, MD, ME, MT, NH, OR, SC, TX, VT, WA; WA via
+            adapted); US state AG and consumer-protection breach portals (CA, DE, IA, IN, MA, MD, ME, MT, NH, OR, RI, SC, TX, VT, WA; WA via
             the Washington State Attorney General's Office Consumer Protection Division) and HHS OCR; SEC EDGAR; SEC Item 1.05 data:{' '}
             <a href="https://theuptimereport.com/sec-cybersecurity-incident-disclosures-8k-item-105/" target="_blank" rel="noreferrer">The Uptime Report</a>{' '}
             (CC BY 4.0); UK ICO enforcement notices and ICO data security incident trends (contains public sector information licensed

@@ -38,5 +38,6 @@ class OregonDOJ(ManualPortal):
                      "date posted", "posted", "reported"),
         "breach": ("date of breach", "breach date", "date(s) of breach", "breach"),
         "residents": ("oregonians", "oregon residents", "oregon consumers"),
-        "total": ("total",),
+        # "Number Affected" is everyone notified, not just Oregonians (Avant, LLC: 10,986,148).
+        "total": ("total", "number affected"),
     }

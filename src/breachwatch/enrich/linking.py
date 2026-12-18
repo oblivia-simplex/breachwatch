@@ -30,14 +30,15 @@ log = logging.getLogger("breachwatch.linking")
 LEAK_SOURCES = ("ransomware_live",)
 # Official notices that name the organization.
 NOTICE_SOURCES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker", "tw_mops", "br_cvm",
-                  "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj")
+                  "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj", "ri_ag")
 NOTICE_LABEL = {"ca_ag": "California AG", "wa_ag": "Washington AG", "in_ag": "Indiana AG", "mt_doj": "Montana DOJ",
                 "vt_ag": "Vermont AG", "de_ag": "Delaware DOJ", "ia_ag": "Iowa AG",
                 "hhs_ocr": "HHS OCR (US health)", "sec_tracker": "SEC 8-K",
                 "tw_mops": "Taiwan stock exchange material announcement (重大訊息)",
                 "br_cvm": "Brazil CVM material fact / market notice (Fato Relevante)",
                 "ma_ocabr": "Massachusetts OCABR", "md_ag": "Maryland AG", "nh_doj": "New Hampshire DOJ",
-                "sc_dca": "South Carolina DCA", "tx_ag": "Texas AG", "me_ag": "Maine AG", "or_doj": "Oregon DOJ"}
+                "sc_dca": "South Carolina DCA", "tx_ag": "Texas AG", "me_ag": "Maine AG", "or_doj": "Oregon DOJ",
+                "ri_ag": "Rhode Island AG"}
 # Exchange filings by country; every other notice source is American.
 NOTICE_COUNTRY = {"tw_mops": "TW", "br_cvm": "BR"}
 # Notices come weeks to months after a claim; occasionally before it.

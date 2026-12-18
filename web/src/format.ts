@@ -109,6 +109,7 @@ const SOURCE_LABELS: Record<string, string> = {
   tx_ag: 'Texas AG',
   me_ag: 'Maine AG',
   or_doj: 'Oregon DOJ',
+  ri_ag: 'Rhode Island AG',
 }
 
 export function label(slug: string | null | undefined): string {
