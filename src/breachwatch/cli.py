@@ -18,6 +18,8 @@ def main(argv=None):
     up.add_argument("--llm-budget", type=int, default=None,
                     help="max records sent to the LLM per run (default: [llm] records_per_update)")
     sub.add_parser("schedule", help="run `update` forever, every [schedule] update_interval_hours")
+    lk = sub.add_parser("link", help="LLM-judge leak-site claims against official notices that names didn't match")
+    lk.add_argument("--budget", type=int, default=500, help="max candidate pairs to judge")
     sub.add_parser("config", help="show the effective settings (keys masked)")
     dbp = sub.add_parser("db", help="export/import the database as JSON Lines (snapshot/)")
     dbp.add_argument("action", choices=["export", "import", "init"],
@@ -117,6 +119,10 @@ def main(argv=None):
         if reason := llm.unavailable():
             sys.exit(f"LLM unavailable: {reason}")
         print(llm.run(conn, budget=args.budget, sources=args.source), "records processed")
+    elif args.cmd == "link":
+        from .enrich import linking
+
+        print(dict(linking.run(conn, budget=args.budget)), "pairs judged; run `breachwatch resolve` to merge")
     elif args.cmd == "status":
         for source, n in conn.execute("SELECT source, COUNT(*) FROM source_records GROUP BY source"):
             print(f"{source:20} {n:8} records")

@@ -272,6 +272,22 @@ def _match_news(rec, victim_names, index) -> int | None:
     return best[1] if best else None
 
 
+def _apply_links(conn, clusters, records) -> None:
+    """Merge leak-site claims with the official notices an LLM judged to be the same
+    organization (enrich/linking.py): names that differ too much to cluster by name."""
+    from .enrich.linking import confirmed
+
+    where = {records[i]["id"]: ci for ci, members in enumerate(clusters) for i in members}
+    for a, b in confirmed(conn):
+        ca, cb = where.get(a), where.get(b)
+        if ca is None or cb is None or ca == cb:
+            continue
+        for i in clusters[cb]:
+            where[records[i]["id"]] = ca
+        clusters[ca].extend(clusters[cb])
+        clusters[cb] = []
+
+
 def _match_lagged(rec, index, by_first_word) -> int | None:
     """Incident for a record filed after the breach (a lawsuit): same organization, the
     latest incident in the years before the filing. Names may differ by a trailing part
@@ -345,6 +361,7 @@ def resolve(conn: sqlite3.Connection) -> int:
 
     records = [r for r in rows if r["source"] not in news_sources | lagged_sources and r["org_name"]]
     clusters = cluster(records)
+    _apply_links(conn, clusters, records)
 
     # Attach news. Victims named by the LLM ("org_name" facts) that match nothing
     # become news-only incidents; unattributed articles stay unattached.

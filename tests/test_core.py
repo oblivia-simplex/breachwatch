@@ -236,3 +236,22 @@ def test_same_heist_reported_under_other_names_merges():
     clusters = [[0], [1], [2]]
     _merge_same_heist(clusters, recs, facts, {"gdelt"})
     assert clusters == [[0, 1], [], [2]]  # same weeks: merged; years apart with another name: kept
+
+
+def test_link_variants_use_domain_labels():
+    from breachwatch.enrich.linking import _variants
+
+    assert "mmtransport" in _variants("mmtransport.com", None)
+    assert "smarterp" in _variants("www.smarterp.com", "smarterp.com")
+    assert _variants("McLaughlin & Stern", "mclaughlinstern.com") >= {"mclaughlinstern"}
+
+
+def test_confirmed_links_merge_clusters(monkeypatch):
+    from breachwatch import resolve
+    from breachwatch.enrich import linking
+
+    monkeypatch.setattr(linking, "confirmed", lambda conn: [(10, 20), (10, 99)])
+    records = [{"id": 10}, {"id": 20}, {"id": 30}]
+    clusters = [[0], [1], [2]]
+    resolve._apply_links(None, clusters, records)
+    assert clusters == [[0, 1], [], [2]]  # 10+20 merged; the link to an unknown record is ignored

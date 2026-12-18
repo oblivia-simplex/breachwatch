@@ -181,6 +181,12 @@ def update(conn: sqlite3.Connection, only: list[str] | None = None, full: bool =
             log.info("llm: skipped (%s)", reason)
         else:
             log.info("llm: %d records", llm_mod.run(conn, budget=llm_budget or config.LLM_RECORDS_PER_UPDATE))
+        from .enrich import linking
+
+        try:  # leak-site claims <-> official notices that names alone don't match
+            linking.run(conn, budget=config.LLM_RECORDS_PER_UPDATE)
+        except Exception as e:
+            log.error("linking failed: %r", e)
     log.info("resolve: %d incidents", resolve(conn))
     if failures:
         raise RuntimeError(f"sources failed: {', '.join(failures)}")
