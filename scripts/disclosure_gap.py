@@ -24,6 +24,56 @@ COUNTRY_FROM, COUNTRY_TO = "2024-01-01", "2025-12-31"
 # Official notices that name the breached organization.
 NOTICES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker")
 MIN_GROUP = 40  # claims needed before a group's rate is shown
+NATIONAL_CSV = config.ROOT / "reference" / "national_breach_reports.csv"
+# One official ransomware count per country, chosen to be as close as possible to "one report
+# per victim": police and cyber-agency counts, or a regulator's deduplicated attacks.
+# (regulator name prefix, metric, kind, caveat)
+COMPARATORS = {
+    "JP": ("National Police Agency", "ransomware_reports", "police or cyber agency", ""),
+    "KR": ("MSIT / KISA", "ransomware_reports", "police or cyber agency", ""),
+    "SG": ("Cyber Security Agency", "ransomware_cases", "police or cyber agency", ""),
+    "NL": ("Autoriteit Persoonsgegevens", "ransomware_cases", "data-protection regulator", "distinct attacks, deduplicated"),
+    "AU": ("OAIC", "ransomware_reports", "data-protection regulator", "primary notifications; small businesses exempt"),
+    "FR": ("ANSSI", "ransomware_cases", "police or cyber agency", ""),
+    "ES": ("INCIBE", "ransomware_cases", "police or cyber agency", ""),
+    "IT": ("ACN", "ransomware_cases", "police or cyber agency", "partly compiled from leak sites"),
+    "DE": ("Bundeskriminalamt", "ransomware_cases", "police or cyber agency", "partly compiled from leak sites"),
+    "GB": ("Information Commissioner", "ransomware_reports", "data-protection regulator", "notifications; one incident can yield many"),
+    "US": ("FBI Internet Crime", "ransomware_reports", "police or cyber agency", "complaints; individuals too"),
+}
+
+
+def national(rows):
+    """Per country: official ransomware count per year against leak-site claims per year,
+    over the calendar years (2024, 2025) the official source covers in full."""
+    import csv
+    if not NATIONAL_CSV.exists():
+        return []
+    recs = list(csv.DictReader(NATIONAL_CSV.open(encoding="utf-8")))
+    out = []
+    for cc, (prefix, metric, kind, caveat) in COMPARATORS.items():
+        mine = [r for r in recs if r["country"] == cc and r["regulator"].startswith(prefix)
+                and r["metric"] == metric and not r["sector"]]
+        years = {}
+        for y in ("2024", "2025"):
+            annual = [float(r["value"]) for r in mine if r["period"] == y]
+            halves = {r["period"]: float(r["value"]) for r in mine if r["period"] in (f"{y}-H1", f"{y}-H2")}
+            quarters = {r["period"]: float(r["value"]) for r in mine if r["period"] in [f"{y}-Q{q}" for q in range(1, 5)]}
+            if annual:
+                years[y] = annual[0]
+            elif len(halves) == 2:
+                years[y] = sum(halves.values())
+            elif len(quarters) == 4:
+                years[y] = sum(quarters.values())
+        if not years:
+            continue
+        claims = {y: sum(1 for r in rows if r["country"] == cc and r["claimed"][:4] == y) for y in years}
+        off, lk = sum(years.values()) / len(years), sum(claims.values()) / len(claims)
+        source = next(r for r in mine)
+        out.append({"country": cc, "years": "–".join(sorted(years)), "official_per_year": round(off, 1),
+                    "leak_claims_per_year": round(lk, 1), "official_per_claim": round(off / lk, 2) if lk else None,
+                    "source": source["regulator"], "kind": kind, "caveat": caveat, "source_url": source["source_url"]})
+    return sorted(out, key=lambda d: -d["leak_claims_per_year"])
 
 
 def load(conn):
@@ -103,7 +153,7 @@ def main(out_dir: Path):
 
     window = [r for r in rows if COUNTRY_FROM <= r["claimed"] <= COUNTRY_TO and r["country"] != "unknown"]
     per_org = {"US"}
-    aggregate = {"GB"}
+    aggregate = set(COMPARATORS) - per_org
     countries = rate_rows(window, lambda r: r["country"], "country")[:25]
     for c in countries:
         c["official_data"] = ("named notices" if c["country"] in per_org else
@@ -116,6 +166,7 @@ def main(out_dir: Path):
         "us_quarters": quarters,
         "uk_aggregate": uk,
         "countries": countries,
+        "national": national(rows),
     }
     code = Path(__file__).read_text()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -123,7 +174,9 @@ def main(out_dir: Path):
         (out_dir / f"{name}.json").write_text(json.dumps({"rows": data, "meta": [
             {"label": "disclosure_gap.py", "value": code, "type": "code", "lang": "python"},
             {"label": "Input", "value": "BreachWatch database (ransomware.live claims; CA, WA, IN, MT, VT, DE, IA "
-                                        "AG notices; HHS OCR; SEC 8-K; ICO statistics)"},
+                                        "AG notices; HHS OCR; SEC 8-K; ICO statistics) and "
+                                        "reference/national_breach_reports.csv (regulator and police statistics, "
+                                        "each row with its source URL)"},
             {"label": "Generated", "value": date.today().isoformat()}]}, indent=1))
     print({k: len(v) for k, v in datasets.items()}, summary[0])
 
