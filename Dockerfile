@@ -18,15 +18,15 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.15 /uv /bin/uv
 RUN apt-get update \
  && apt-get install -y --no-install-recommends wamerican \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --uid 1000 breachwatch
+ && useradd --create-home --uid 1000 breachcomber
 
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH=/app/.venv/bin:$PATH \
-    BREACHWATCH_ROOT=/app \
-    BREACHWATCH_DATA=/app/data \
+    BREACHCOMBER_ROOT=/app \
+    BREACHCOMBER_DATA=/app/data \
     TLDEXTRACT_CACHE=/tmp/tldextract \
     PYTHONUNBUFFERED=1
 
@@ -38,15 +38,15 @@ RUN uv sync --frozen --no-dev --extra llm --no-editable
 
 COPY reference/ reference/
 COPY scripts/ scripts/
-COPY breachwatch.toml ./
+COPY breachcomber.toml ./
 COPY --from=web /web/dist web/dist
 
-RUN mkdir -p /app/data && chown -R breachwatch:breachwatch /app/data
-USER breachwatch
+RUN mkdir -p /app/data && chown -R breachcomber:breachcomber /app/data
+USER breachcomber
 VOLUME ["/app/data"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/meta', timeout=4)"
 
-CMD ["breachwatch", "serve", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["breachcomber", "serve", "--host", "0.0.0.0", "--port", "8000"]

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from breachwatch.sources import de_ag, ia_ag, in_ag, mt_doj, notice_letters, vt_ag
+from breachcomber.sources import de_ag, ia_ag, in_ag, mt_doj, notice_letters, vt_ag
 
 FIX = Path(__file__).parent / "fixtures" / "state_portals"
 

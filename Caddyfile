@@ -1,6 +1,6 @@
 # Public front door: HTTPS (Let's Encrypt, automatic for a real domain), compression,
-# security headers, then the dashboard. Set BREACHWATCH_DOMAIN in .env.
-{$BREACHWATCH_DOMAIN} {
+# security headers, then the dashboard. Set BREACHCOMBER_DOMAIN in .env.
+{$BREACHCOMBER_DOMAIN} {
 	encode zstd gzip
 
 	header {

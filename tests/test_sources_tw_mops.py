@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from breachwatch.sources import tw_mops
-from breachwatch.sources.tw_mops import TaiwanMOPS, classify, companies, parse, roc_date
+from breachcomber.sources import tw_mops
+from breachcomber.sources.tw_mops import TaiwanMOPS, classify, companies, parse, roc_date
 
 FIX = Path(__file__).parent / "fixtures" / "tw_mops"
 
@@ -99,8 +99,8 @@ def test_borderline_kept_unless_judged_no():
 
 
 def test_judge_reuses_stored_verdict_and_records_spend(monkeypatch, tmp_path):
-    from breachwatch import db
-    from breachwatch.enrich import deepseek, llm
+    from breachcomber import db
+    from breachcomber.enrich import deepseek, llm
 
     conn = db.connect(tmp_path / "t.db")
     a = {"match": "body", "code": "9999", "reported": "2026-12-01", "time": "90000", "event": None,

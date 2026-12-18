@@ -1,4 +1,4 @@
-from breachwatch.sources.vcdb import VCDB, attack_type, initial_access, sector_from_naics, to_record
+from breachcomber.sources.vcdb import VCDB, attack_type, initial_access, sector_from_naics, to_record
 
 INC = {
     "incident_id": "ABC", "plus": {"master_id": "ABC", "event_chain": [{"summary": "Phished an employee"}]},

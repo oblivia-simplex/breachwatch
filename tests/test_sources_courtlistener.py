@@ -1,4 +1,4 @@
-from breachwatch.sources.courtlistener import class_size, defendant, is_breach_case, settlement_amount
+from breachcomber.sources.courtlistener import class_size, defendant, is_breach_case, settlement_amount
 
 MOTION = """[MEMORANDUM in Support re 41 MOTION for Final Approval]
 The Settlement establishes a non- reversionary $825,000.00 Settlement Fund from which benefits will be provided to the Settlement Class, consisting of 85,817 Settlement Class Members.

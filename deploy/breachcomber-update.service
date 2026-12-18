@@ -1,0 +1,15 @@
+[Unit]
+Description=Breachcomber incremental data update
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Sandboxing that works in user units; the data and uv cache live under $HOME, so
+# ProtectHome is left off.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+Type=oneshot
+WorkingDirectory=%h/src/breachcomber
+ExecStart=%h/.local/bin/uv run --extra llm breachcomber update
+Nice=10

@@ -1,4 +1,4 @@
-from breachwatch.sources.hhs_ocr import HHSOCR, parse_csv
+from breachcomber.sources.hhs_ocr import HHSOCR, parse_csv
 
 HEADER = '"javax.faces.component.UIPanel@1","State","Covered Entity Type","Individuals Affected","Breach Submission Date","Type of Breach","Location of Breached Information","javax.faces.component.UIPanel@2","Web Description"\n'
 

@@ -1,4 +1,4 @@
-from breachwatch.sources.ico_enforcement import fine_usd, is_security_case, notice_excerpt, parse_meta
+from breachcomber.sources.ico_enforcement import fine_usd, is_security_case, notice_excerpt, parse_meta
 
 
 def _item(title, desc, meta):

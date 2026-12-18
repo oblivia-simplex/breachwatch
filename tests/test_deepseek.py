@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from breachwatch.enrich import deepseek, llm
+from breachcomber.enrich import deepseek, llm
 
 VALID = {
     "is_breach_report": True, "victim_org": "Acme", "victim_country": "US", "sector": "retail",

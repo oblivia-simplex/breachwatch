@@ -10,19 +10,19 @@ FIXTURES = Path(__file__).parent / "fixtures"
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     db_path = tmp_path_factory.mktemp("db") / "fixture.db"
-    # config reads BREACHWATCH_DB at import; api reads config.DB_PATH per request.
-    os.environ["BREACHWATCH_DB"] = str(db_path)
+    # config reads BREACHCOMBER_DB at import; api reads config.DB_PATH per request.
+    os.environ["BREACHCOMBER_DB"] = str(db_path)
     sys.path.insert(0, str(FIXTURES))
     from make_fixture_db import build
 
-    from breachwatch import config
+    from breachcomber import config
 
     config.DB_PATH = db_path
     build(db_path)
 
     from fastapi.testclient import TestClient
 
-    from breachwatch.api import app
+    from breachcomber.api import app
 
     return TestClient(app)
 

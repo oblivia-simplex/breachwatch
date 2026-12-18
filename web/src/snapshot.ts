@@ -93,7 +93,7 @@ ${icon ? `<link rel="icon" href="${icon}" />` : ''}
 </head>
 <body>
 <div id="root"></div>
-<script>window.__BREACHWATCH_SNAPSHOT__ = ${inlineJson(data)}</script>
+<script>window.__BREACHCOMBER_SNAPSHOT__ = ${inlineJson(data)}</script>
 <script type="module">${inlineJs(js)}</script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 import sqlite3
 from datetime import date
 
-from breachwatch import vulns
-from breachwatch.vulns import build_rows, classify, merge
+from breachcomber import vulns
+from breachcomber.vulns import build_rows, classify, merge
 
 D = date.fromisoformat
 

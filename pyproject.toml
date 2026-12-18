@@ -1,5 +1,5 @@
 [project]
-name = "breachwatch"
+name = "breachcomber"
 version = "0.1.0"
 description = "Aggregates and monitors data breaches worldwide"
 authors = [
@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-breachwatch = "breachwatch.cli:main"
+breachcomber = "breachcomber.cli:main"
 
 [project.optional-dependencies]
 llm = [

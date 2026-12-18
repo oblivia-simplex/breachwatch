@@ -93,6 +93,15 @@ CREATE TABLE llm_usage (
     output_tokens INTEGER NOT NULL,
     cost_usd REAL NOT NULL
 );
+CREATE TABLE record_links (
+    leak_record_id INTEGER NOT NULL,
+    notice_record_id INTEGER NOT NULL,
+    verdict TEXT NOT NULL,            -- yes | no | unsure
+    reason TEXT,
+    model TEXT NOT NULL,
+    judged_at TEXT NOT NULL,
+    PRIMARY KEY (leak_record_id, notice_record_id)
+);
 CREATE TABLE runs (
     id INTEGER PRIMARY KEY,
     task TEXT NOT NULL,

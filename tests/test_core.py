@@ -2,11 +2,11 @@ from datetime import date
 
 import pytest
 
-from breachwatch.enrich import rules
-from breachwatch.enrich.actors import alias_key
-from breachwatch.enrich.cve import exploit_timing, latest_possible
-from breachwatch.normalize import country_code, country_from_domain, domain_of, org_key, parse_number
-from breachwatch.resolve import cluster
+from breachcomber.enrich import rules
+from breachcomber.enrich.actors import alias_key
+from breachcomber.enrich.cve import exploit_timing, latest_possible
+from breachcomber.normalize import country_code, country_from_domain, domain_of, org_key, parse_number
+from breachcomber.resolve import cluster
 
 
 @pytest.mark.parametrize("name,key", [
@@ -164,7 +164,7 @@ def test_rules_third_party_negatives(text):
 
 
 def test_structured_count_beats_llm_reread_of_same_record():
-    from breachwatch.resolve import _records_affected
+    from breachcomber.resolve import _records_affected
 
     def fact(rec, method, value, qualifier):
         return {"field": "records_affected", "source_record_id": rec, "method": method, "value": str(value),
@@ -179,7 +179,7 @@ def test_structured_count_beats_llm_reread_of_same_record():
 
 
 def test_cost_rule_ignores_notice_letter_benefits():
-    from breachwatch.enrich import rules
+    from breachcomber.enrich import rules
 
     letter = ("We are offering 24 months of credit monitoring. Up to $1,000,000 of identity theft insurance coverage "
               "is included. $1 Million Identity Fraud Loss Reimbursement reimburses you for losses.")
@@ -188,7 +188,7 @@ def test_cost_rule_ignores_notice_letter_benefits():
 
 
 def test_model_text_drops_notice_letter_advice_only():
-    from breachwatch.enrich.llm import model_text
+    from breachcomber.enrich.llm import model_text
 
     intro = "Dear Customer,\nWe are writing to tell you about an incident. " + "Background. " * 150
     what = "\nWhat Happened? On May 3 an unauthorized party used a phishing email to access an employee account.\n"
@@ -203,8 +203,8 @@ def test_model_text_drops_notice_letter_advice_only():
 
 
 def test_llm_facts_need_their_quote_in_the_text():
-    from breachwatch.enrich.llm import grounded
-    from breachwatch.models import Fact
+    from breachcomber.enrich.llm import grounded
+    from breachcomber.models import Fact
 
     text = "Officials said attackers sent a phishing email to an employee, then moved to the payroll system."
     facts = [
@@ -218,7 +218,7 @@ def test_llm_facts_need_their_quote_in_the_text():
 
 
 def test_same_heist_reported_under_other_names_merges():
-    from breachwatch.resolve import _merge_same_heist
+    from breachcomber.resolve import _merge_same_heist
 
     recs = [{"id": i, "source": src, "org_name": name, "event_date": None, "reported_date": d, "first_seen": d}
             for i, (src, name, d) in enumerate([("vcdb", "Bybit", "2025-02-21"), ("gdelt", None, "2025-04-07"),
@@ -239,7 +239,7 @@ def test_same_heist_reported_under_other_names_merges():
 
 
 def test_link_variants_use_domain_labels():
-    from breachwatch.enrich.linking import _variants
+    from breachcomber.enrich.linking import _variants
 
     assert "mmtransport" in _variants("mmtransport.com", None)
     assert "smarterp" in _variants("www.smarterp.com", "smarterp.com")
@@ -247,8 +247,8 @@ def test_link_variants_use_domain_labels():
 
 
 def test_confirmed_links_merge_clusters(monkeypatch):
-    from breachwatch import resolve
-    from breachwatch.enrich import linking
+    from breachcomber import resolve
+    from breachcomber.enrich import linking
 
     monkeypatch.setattr(linking, "confirmed", lambda conn: [(10, 20), (10, 99)])
     records = [{"id": 10}, {"id": 20}, {"id": 30}]

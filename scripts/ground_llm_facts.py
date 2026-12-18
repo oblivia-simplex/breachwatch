@@ -9,9 +9,9 @@ to facts extracted before that existed. Idempotent; --dry-run only reports.
 import sys
 from collections import Counter
 
-from breachwatch import db
-from breachwatch.enrich.llm import grounded, model_text
-from breachwatch.models import Fact
+from breachcomber import db
+from breachcomber.enrich.llm import grounded, model_text
+from breachcomber.models import Fact
 
 
 def main(dry_run: bool) -> None:
@@ -31,7 +31,7 @@ def main(dry_run: bool) -> None:
     if drop and not dry_run:
         conn.executemany("DELETE FROM facts WHERE id = ?", [(i,) for i in drop])
         conn.commit()
-        print("deleted; run `breachwatch resolve` to rebuild incidents")
+        print("deleted; run `breachcomber resolve` to rebuild incidents")
 
 
 if __name__ == "__main__":

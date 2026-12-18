@@ -1,4 +1,4 @@
-from breachwatch.enrich.windows import Window, classify
+from breachcomber.enrich.windows import Window, classify
 
 MOVEIT = Window("MOVEit Transfer (2023)", "CVE-2023-34362", "2023-05-27", "2023-05-31", "2023-06-01")
 CITRIX = Window("Citrix Bleed (2023)", "CVE-2023-4966", "2023-08-01", None, "2023-10-10")

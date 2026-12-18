@@ -17,8 +17,8 @@ from pathlib import Path
 
 import httpx
 
-from breachwatch import db
-from breachwatch.enrich import actors, deepseek
+from breachcomber import db
+from breachcomber.enrich import actors, deepseek
 from eval_local_llm import same_org  # noqa: E402  (scripts/ is on sys.path when run as a script)
 
 

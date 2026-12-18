@@ -14,10 +14,10 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-from breachwatch import db
-from breachwatch.models import RawRecord
-from breachwatch.sources.gdelt import outlet_fields
-from breachwatch.sources.news_rss import FEEDS
+from breachcomber import db
+from breachcomber.models import RawRecord
+from breachcomber.sources.gdelt import outlet_fields
+from breachcomber.sources.news_rss import FEEDS
 
 FEED_OUTLET = {f.key: {"outlet_country": f.country, "outlet_affiliation": f.affiliation} for f in FEEDS}
 UNKNOWN = {"outlet_country": "unknown", "outlet_affiliation": "unknown"}

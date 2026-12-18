@@ -10,7 +10,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-from breachwatch import db
+from breachcomber import db
 
 ORGS = [
     ("Northwind Health Partners", "northwindhealth.example", "US", "healthcare"),

@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from breachwatch.enrich import local_llm
+from breachcomber.enrich import local_llm
 
 
 class FakeResponse:

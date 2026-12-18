@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from breachwatch.sources import ma_ocabr, manual_files, md_ag, me_ag, nh_doj, or_doj, sc_dca, tx_ag
+from breachcomber.sources import ma_ocabr, manual_files, md_ag, me_ag, nh_doj, or_doj, sc_dca, tx_ag
 
 FIX = Path(__file__).parent / "fixtures" / "state_portals"
 LETTER = ("We are writing to tell you about a data security incident. An unauthorized party accessed our "

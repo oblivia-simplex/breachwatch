@@ -1,24 +1,24 @@
 # Breachcomber on a public server: dashboard + scheduled updater, and optionally Caddy.
 #
-#   1. Edit breachwatch.toml (at least [server] domain).
-#   2. Put API keys in .api-keys/, one file per key, as named in breachwatch.toml.
+#   1. Edit breachcomber.toml (at least [server] domain).
+#   2. Put API keys in .api-keys/, one file per key, as named in breachcomber.toml.
 #   3. Either
 #        docker compose up -d --build
 #      behind a web server you already run (nginx, Apache, Traefik): the dashboard
-#      listens on 127.0.0.1:${BREACHWATCH_PORT:-8000} for it to proxy to; or
+#      listens on 127.0.0.1:${BREACHCOMBER_PORT:-8000} for it to proxy to; or
 #        docker compose --profile caddy up -d --build
 #      on a server with nothing on ports 80/443: Caddy takes them and handles HTTPS.
 #
-# On first start the `init` service builds data/breachwatch.db from the committed
+# On first start the `init` service builds data/breachcomber.db from the committed
 # snapshot/ (JSON Lines), so the server starts with all history and the LLM spend
 # ledger. Keep ./data on local disk: SQLite's locking doesn't work over network
 # filesystems.
 
 x-app: &app
   build: .
-  image: breachwatch:latest
+  image: breachcomber:latest
   restart: unless-stopped
-  # Optional overrides of breachwatch.toml settings, e.g. BREACHWATCH_DOMAIN=...
+  # Optional overrides of breachcomber.toml settings, e.g. BREACHCOMBER_DOMAIN=...
   env_file:
     - path: .env
       required: false
@@ -43,11 +43,11 @@ services:
     command:
       - sh
       - -c
-      - chown -R 1000:1000 /app/data && HOME=/home/breachwatch exec setpriv --reuid=1000 --regid=1000 --clear-groups breachwatch db init
+      - chown -R 1000:1000 /app/data && HOME=/home/breachcomber exec setpriv --reuid=1000 --regid=1000 --clear-groups breachcomber db init
     volumes:
       - ./data:/app/data
       - ./snapshot:/app/snapshot:ro
-      - ./breachwatch.toml:/app/breachwatch.toml:ro
+      - ./breachcomber.toml:/app/breachcomber.toml:ro
     healthcheck:
       disable: true
 
@@ -56,23 +56,23 @@ services:
     depends_on:
       init:
         condition: service_completed_successfully
-    command: ["breachwatch", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["breachcomber", "serve", "--host", "0.0.0.0", "--port", "8000"]
     environment:
-      BREACHWATCH_PUBLIC: "1"
+      BREACHCOMBER_PUBLIC: "1"
     # The internet-facing process gets no API keys and opens the database read-only.
     # ./data stays mounted read-write only because SQLite readers of a WAL database
     # must update its shared-memory index file.
     volumes:
       - ./data:/app/data
-      - ./breachwatch.toml:/app/breachwatch.toml:ro
+      - ./breachcomber.toml:/app/breachcomber.toml:ro
     read_only: true
     tmpfs:
       - /tmp
     mem_limit: 1g
     # Loopback only: reachable by a reverse proxy on this host, not from the internet.
-    # Set BREACHWATCH_PORT in .env to change it.
+    # Set BREACHCOMBER_PORT in .env to change it.
     ports:
-      - "127.0.0.1:${BREACHWATCH_PORT:-8000}:8000"
+      - "127.0.0.1:${BREACHCOMBER_PORT:-8000}:8000"
 
   updater:
     <<: *app
@@ -80,10 +80,10 @@ services:
       init:
         condition: service_completed_successfully
     # `update` every [schedule] update_interval_hours; a failed round is logged and retried.
-    command: ["breachwatch", "schedule"]
+    command: ["breachcomber", "schedule"]
     volumes:
       - ./data:/app/data
-      - ./breachwatch.toml:/app/breachwatch.toml:ro
+      - ./breachcomber.toml:/app/breachcomber.toml:ro
       - ./.api-keys:/app/.api-keys:ro
     read_only: true
     tmpfs:
@@ -102,21 +102,21 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-    # The domain comes from breachwatch.toml ([server] domain), or BREACHWATCH_DOMAIN in .env.
+    # The domain comes from breachcomber.toml ([server] domain), or BREACHCOMBER_DOMAIN in .env.
     entrypoint:
       - sh
       - -c
       - |
-        d="$${BREACHWATCH_DOMAIN:-$$(sed -n 's/^[[:space:]]*domain[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/breachwatch.toml | head -1)}"
-        export BREACHWATCH_DOMAIN="$${d:-localhost}"
-        echo "serving $$BREACHWATCH_DOMAIN"
+        d="$${BREACHCOMBER_DOMAIN:-$$(sed -n 's/^[[:space:]]*domain[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' /etc/breachcomber.toml | head -1)}"
+        export BREACHCOMBER_DOMAIN="$${d:-localhost}"
+        echo "serving $$BREACHCOMBER_DOMAIN"
         exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     env_file:
       - path: .env
         required: false
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./breachwatch.toml:/etc/breachwatch.toml:ro
+      - ./breachcomber.toml:/etc/breachcomber.toml:ro
       - caddy_data:/data
       - caddy_config:/config
     mem_limit: 256m

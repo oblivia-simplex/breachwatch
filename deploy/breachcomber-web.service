@@ -1,0 +1,16 @@
+[Unit]
+Description=Breachcomber dashboard
+After=network-online.target
+
+[Service]
+# Sandboxing that works in user units; the data and uv cache live under $HOME, so
+# ProtectHome is left off.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+WorkingDirectory=%h/src/breachcomber
+ExecStart=%h/.local/bin/uv run breachcomber serve --host 127.0.0.1 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

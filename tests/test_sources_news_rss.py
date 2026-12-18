@@ -3,8 +3,8 @@ import types
 
 import pytest
 
-from breachwatch.sources import news_rss
-from breachwatch.sources.news_rss import Feed, entries, is_relevant
+from breachcomber.sources import news_rss
+from breachcomber.sources.news_rss import Feed, entries, is_relevant
 
 RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>
 <item><title>{t1}</title><link>https://x.test/{i1}</link><guid>{i1}</guid><pubDate>{d1}</pubDate><description>s</description></item>
@@ -124,7 +124,7 @@ from pathlib import Path
 
 import httpx
 
-from breachwatch.sources import gdelt
+from breachcomber.sources import gdelt
 
 FIX = Path(__file__).parent / "fixtures"
 

@@ -1,4 +1,4 @@
-from breachwatch.sources.sec_8k import SEC8K, company_name, document_text, parse_hit, sector_from_sic, windows
+from breachcomber.sources.sec_8k import SEC8K, company_name, document_text, parse_hit, sector_from_sic, windows
 
 HIT = {
     "_id": "0001193125-24-012345:d123456d8k.htm",
@@ -33,4 +33,4 @@ def test_helpers():
     assert sector_from_sic("8062") == "healthcare" and sector_from_sic("6021") == "finance"
     w = list(windows("2024-01-01", "2024-07-01"))
     assert w[0] == ("2024-01-01", "2024-03-30") and w[-1][1] == "2024-07-01"
-    assert SEC8K().available() is None or "BREACHWATCH_CONTACT" in SEC8K().available()
+    assert SEC8K().available() is None or "BREACHCOMBER_CONTACT" in SEC8K().available()

@@ -1,4 +1,4 @@
-// Types and fetchers for the Breachcomber read API (src/breachwatch/api.py).
+// Types and fetchers for the Breachcomber read API (src/breachcomber/api.py).
 
 export interface Bucket {
   key: string
@@ -197,10 +197,10 @@ export interface Snapshot {
 }
 declare global {
   interface Window {
-    __BREACHWATCH_SNAPSHOT__?: Snapshot
+    __BREACHCOMBER_SNAPSHOT__?: Snapshot
   }
 }
-export const snapshot = window.__BREACHWATCH_SNAPSHOT__
+export const snapshot = window.__BREACHCOMBER_SNAPSHOT__
 // Every response loaded this session, by URL, for exporting a snapshot.
 export const recorded = new Map<string, unknown>()
 

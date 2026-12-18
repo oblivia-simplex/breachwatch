@@ -5,8 +5,8 @@ import re
 import httpx
 import pytest
 
-from breachwatch.sources import REGISTRY, gdelt
-from breachwatch.sources.gdelt import Gdelt, Query
+from breachcomber.sources import REGISTRY, gdelt
+from breachcomber.sources.gdelt import Gdelt, Query
 
 FIX = Path(__file__).parent / "fixtures" / "gdelt"
 Q = Query("attr:IL", "attribution", '("Predatory Sparrow" OR "Israeli hackers")', "fa", 30, ("IL",))
@@ -44,7 +44,7 @@ def offline(monkeypatch, tmp_path):
         return _resp(url, text=pages[host])
 
     monkeypatch.setattr(gdelt.http, "get", get)
-    from breachwatch.sources import news_rss
+    from breachcomber.sources import news_rss
     monkeypatch.setattr(news_rss.http, "get", get)
     return calls
 
@@ -188,7 +188,7 @@ def test_persistent_throttling_ends_run_cleanly(monkeypatch, tmp_path):
 
 
 def test_outlet_table():
-    from breachwatch.sources.outlets import outlet
+    from breachcomber.sources.outlets import outlet
     assert outlet("finance.sina.com.cn") == ("CN", "independent")  # suffix match
     assert outlet("www.radiofarda.com") == ("CZ", "foreign_funded")
     assert outlet("epochtimes.com") == ("US", "exile")

@@ -2448,3 +2448,9 @@
 {"id":2448,"at":"2026-12-17T20:40:45+00:00","model":"deepseek-flash","purpose":"extract:vcdb","calls":8,"input_tokens":19049,"output_tokens":2514,"cost_usd":0.0087315}
 {"id":2449,"at":"2026-12-17T20:40:47+00:00","model":"deepseek-flash","purpose":"extract:vcdb","calls":8,"input_tokens":18892,"output_tokens":2611,"cost_usd":0.0088008}
 {"id":2450,"at":"2026-12-17T20:40:50+00:00","model":"deepseek-flash","purpose":"extract:vcdb","calls":8,"input_tokens":19093,"output_tokens":2886,"cost_usd":0.009191099999999999}
+{"id":2451,"at":"2026-12-17T21:55:55+00:00","model":"deepseek-flash","purpose":"match-eval","calls":137,"input_tokens":43227,"output_tokens":21031,"cost_usd":0.038205300000000005}
+{"id":2452,"at":"2026-12-17T22:34:11+00:00","model":"deepseek-flash","purpose":"linking","calls":9289,"input_tokens":3058467,"output_tokens":1181040,"cost_usd":2.3347881}
+{"id":2453,"at":"2026-12-18T15:31:03+00:00","model":"deepseek-flash","purpose":"extract:hibp,hhs_ocr,vcdb,news,sec_8k,hackingincidents_ai,ico_enforcement,mt_doj,de_ag,ia_ag,vt_ag,gdelt,tw_mops,br_cvm","calls":3,"input_tokens":7523,"output_tokens":1121,"cost_usd":0.0036021000000000004}
+{"id":2454,"at":"2026-12-18T15:38:36+00:00","model":"deepseek-flash","purpose":"linking","calls":400,"input_tokens":145230,"output_tokens":53997,"cost_usd":0.1083654}
+{"id":2455,"at":"2026-12-18T16:30:21+00:00","model":"deepseek-flash","purpose":"linking","calls":2465,"input_tokens":830775,"output_tokens":380933,"cost_usd":0.7063520999999999}
+{"id":2456,"at":"2026-12-18T18:25:17+00:00","model":"deepseek-flash","purpose":"linking","calls":613,"input_tokens":238380,"output_tokens":99503,"cost_usd":0.19091759999999997}

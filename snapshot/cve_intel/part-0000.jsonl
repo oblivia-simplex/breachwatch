@@ -162,3 +162,4 @@
 {"cve":"CVE-2026-112816","published":"2026-10-30","first_exploited":null,"kev_date_added":null,"ransomware_use":null,"vendor":null,"product":null,"fetched_at":"2026-12-17T20:19:26+00:00"}
 {"cve":"CVE-2026-76504","published":"2026-09-30","first_exploited":"2026-09-30","kev_date_added":"2026-09-30","ransomware_use":"Unknown","vendor":"Cisco","product":"Catalyst SD-WAN Manager","fetched_at":"2026-12-17T20:19:27+00:00"}
 {"cve":"CVE-2026-84411","published":"2026-10-02","first_exploited":null,"kev_date_added":null,"ransomware_use":null,"vendor":null,"product":null,"fetched_at":"2026-12-17T20:19:28+00:00"}
+{"cve":"CVE-2026-66145","published":"2026-08-11","first_exploited":null,"kev_date_added":null,"ransomware_use":null,"vendor":null,"product":null,"fetched_at":"2026-12-18T18:21:06+00:00"}

@@ -20,9 +20,9 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from breachwatch import db
-from breachwatch.enrich import llm, local_llm
-from breachwatch.normalize import org_key
+from breachcomber import db
+from breachcomber.enrich import llm, local_llm
+from breachcomber.normalize import org_key
 
 EXTRACT_SCHEMA = {
     "type": "object",

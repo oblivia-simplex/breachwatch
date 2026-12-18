@@ -35,7 +35,7 @@
    "parts": 1
   },
   "cve_intel": {
-   "rows": 164,
+   "rows": 165,
    "columns": [
     "cve",
     "published",
@@ -49,7 +49,7 @@
    "parts": 1
   },
   "facts": {
-   "rows": 334981,
+   "rows": 424990,
    "columns": [
     "id",
     "source_record_id",
@@ -60,10 +60,10 @@
     "confidence",
     "evidence"
    ],
-   "parts": 12
+   "parts": 14
   },
   "llm_usage": {
-   "rows": 2450,
+   "rows": 2456,
    "columns": [
     "id",
     "at",
@@ -76,8 +76,20 @@
    ],
    "parts": 1
   },
+  "record_links": {
+   "rows": 12765,
+   "columns": [
+    "leak_record_id",
+    "notice_record_id",
+    "verdict",
+    "reason",
+    "model",
+    "judged_at"
+   ],
+   "parts": 1
+  },
   "runs": {
-   "rows": 76,
+   "rows": 88,
    "columns": [
     "id",
     "task",
@@ -91,7 +103,7 @@
    "parts": 1
   },
   "source_records": {
-   "rows": 71950,
+   "rows": 103204,
    "columns": [
     "id",
     "source",
@@ -112,10 +124,10 @@
     "incident_id",
     "event_precision"
    ],
-   "parts": 72
+   "parts": 104
   },
   "vuln_cves": {
-   "rows": 5542,
+   "rows": 5566,
    "columns": [
     "cve",
     "published",
@@ -144,7 +156,7 @@
    "parts": 1
   },
   "vuln_published": {
-   "rows": 5549,
+   "rows": 5573,
    "columns": [
     "cve",
     "published",

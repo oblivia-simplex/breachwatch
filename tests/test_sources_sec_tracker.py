@@ -1,4 +1,4 @@
-from breachwatch.sources.sec_tracker import SECTracker, parse
+from breachcomber.sources.sec_tracker import SECTracker, parse
 
 CSV = """﻿file_date,form,company,sic,business_state,accession_number,filing_index_url
 2023-12-18,8-K,V F CORP,2320,CO,0000950123-23-011228,https://www.sec.gov/Archives/x-index.htm

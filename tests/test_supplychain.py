@@ -1,6 +1,6 @@
-from breachwatch import db, supplychain
-from breachwatch.sources.vcdb import third_party
-from breachwatch.supplychain import tag_campaign
+from breachcomber import db, supplychain
+from breachcomber.sources.vcdb import third_party
+from breachcomber.supplychain import tag_campaign
 
 
 def test_campaign_by_cve_ignores_date():
@@ -48,7 +48,7 @@ def test_context_series(tmp_path):
 
 
 def test_campaign_text_disclaimer_is_not_membership():
-    from breachwatch.supplychain import tag_campaign
+    from breachcomber.supplychain import tag_campaign
 
     assert tag_campaign(set(), ["Our systems were compromised through the MOVEit Transfer vulnerability."], "2023-06-10")
     assert not tag_campaign(set(), ["This incident is separate from and unrelated to the MOVEit attacks."], "2023-06-10")

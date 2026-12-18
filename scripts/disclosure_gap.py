@@ -17,7 +17,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from breachwatch import config
+from breachcomber import config
 
 US_FROM, US_TO = "2024-01-01", "2025-06-30"
 COUNTRY_FROM, COUNTRY_TO = "2024-01-01", "2025-12-31"

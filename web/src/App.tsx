@@ -696,7 +696,7 @@ export default function App() {
                 <VulnLagLine data={vulns.years} />
               </>
             ) : (
-              <div className="empty">No vulnerability data yet (run `breachwatch vulns`)</div>
+              <div className="empty">No vulnerability data yet (run `breachcomber vulns`)</div>
             )}
           </ChartCard>
           <ChartCard

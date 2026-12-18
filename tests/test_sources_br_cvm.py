@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from breachwatch.sources import br_cvm
-from breachwatch.sources.br_cvm import BrazilCVM, match, parse
+from breachcomber.sources import br_cvm
+from breachcomber.sources.br_cvm import BrazilCVM, match, parse
 
 # Real rows from CVM's IPE index (ODbL), kept in the published Latin-1 encoding.
 FIX = Path(__file__).parent / "fixtures" / "br_cvm" / "ipe_sample.csv"

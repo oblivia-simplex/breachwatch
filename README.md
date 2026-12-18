@@ -13,7 +13,7 @@ sources ──fetch──▶ source_records ──extract──▶ facts ──r
                                evidence quote)            reconciled per field)
 ```
 
-* **Sources** (`src/breachwatch/sources/`) fetch items and state only what their
+* **Sources** (`src/breachcomber/sources/`) fetch items and state only what their
   structured fields say (e.g. ransomware.live names the group; WA AG records the
   attack type and resident count).
 * **Rules** (`enrich/rules.py`) read narrative text (news, HIBP write-ups, filings)
@@ -55,9 +55,9 @@ Every number on the dashboard links back to the facts and sources behind it.
 | VCDB (VERIS) | Hand-coded incidents with actions, actors, impact | none |
 | News RSS | Ongoing coverage (DataBreaches.net, The Record, etc.) | none |
 | News RSS, outside the US/UK | About 90 feeds from inside other countries, keyword-filtered per language (zh, ar, fa, ru, tr, pt, es, id, vi, ko, ja): state media (Global Times, CGTN, China News Service; TASS, RIA, RT; IRNA, Mehr, Tehran Times; Anadolu, TRT; Al Arabiya, Al Jazeera; VnExpress, Antara), local press (Kommersant, Interfax, Izvestia, Asharq Al-Awsat, Al-Manar, The Hindu, Dawn, Detik, Rappler, Yonhap, TechCabal, ITWeb, G1, Infobae, Clarín, ...), security press (Anquanke, 4hou, SecurityLab, Habr, Siber Bülten, DailySecu, ScanNetSecurity, Security NEXT, Segu-Info) and vendors (NSFOCUS, Netlab 360, ThreatBook, Tencent; Kaspersky, Positive Technologies, BI.ZONE, F6, Solar via Habr; AhnLab ASEC). Every record carries `outlet_country` and `outlet_affiliation` (state, public, independent, exile, foreign_funded, vendor, cert); list and rejected outlets in `sources/news_rss.py` | none |
-| GDELT DOC 2.0 | Historical news (2020–) by calendar quarter: state-attributed operations (English phrase sets per attributed state or small group of states: Israel, US/UK, Russia, China, Iran/North Korea, Ukraine/Belarus/India/Pakistan, Vietnam/Turkey/UAE/Hamas/Hezbollah/Sudan; same cap each), AI-assisted attacks, and Chinese, Arabic, Persian and Russian reporting via GDELT's translingual search; article text fetched per robots.txt; each article tagged with its outlet's country and affiliation from the domain table in `sources/outlets.py`. The API admits about one request in two minutes, so the backfill spreads over runs (`BREACHWATCH_GDELT_REQUESTS` calls per run, default 40; settled quarters cached in `data/cache/gdelt`). Query list in `sources/gdelt.py` | none |
+| GDELT DOC 2.0 | Historical news (2020–) by calendar quarter: state-attributed operations (English phrase sets per attributed state or small group of states: Israel, US/UK, Russia, China, Iran/North Korea, Ukraine/Belarus/India/Pakistan, Vietnam/Turkey/UAE/Hamas/Hezbollah/Sudan; same cap each), AI-assisted attacks, and Chinese, Arabic, Persian and Russian reporting via GDELT's translingual search; article text fetched per robots.txt; each article tagged with its outlet's country and affiliation from the domain table in `sources/outlets.py`. The API admits about one request in two minutes, so the backfill spreads over runs (`BREACHCOMBER_GDELT_REQUESTS` calls per run, default 40; settled quarters cached in `data/cache/gdelt`). Query list in `sources/gdelt.py` | none |
 | hackingincidents.ai | Graded ledger of AI-involved attacks (mostly campaigns) | none |
-| SEC 8-K Item 1.05 | Material cybersecurity incident filings | contact email (`BREACHWATCH_CONTACT`) |
+| SEC 8-K Item 1.05 | Material cybersecurity incident filings | contact email (`BREACHCOMBER_CONTACT`) |
 | VulnCheck | KEV + NVD for zero-day/n-day timing | `.api-keys/vulncheck-token` |
 | Anthropic | Optional LLM extraction | `ant auth login` profile, or `.api-keys/anthropic-api-key` |
 
@@ -71,9 +71,9 @@ through a session-token API call (not automated here).
 
 ```sh
 uv sync --extra llm          # --extra llm only if you'll use the LLM pass
-uv run breachwatch update    # first run backfills from 2020; later runs are incremental
-uv run breachwatch status
-uv run breachwatch serve     # http://127.0.0.1:8000
+uv run breachcomber update    # first run backfills from 2020; later runs are incremental
+uv run breachcomber status
+uv run breachcomber serve     # http://127.0.0.1:8000
 ```
 
 Other commands: `extract --force` (re-run rules after changing them), `resolve`,
@@ -86,7 +86,7 @@ Narrative extraction defaults to **DeepSeek** (`deepseek-flash`, key in
 pass. **Anthropic (Opus)** is the fallback for records DeepSeek fails on (about 2%)
 or when DeepSeek is unavailable. Measured against stored Opus labels, DeepSeek agrees
 94–100% on victims, actors, counts and AI involvement, and 88% on news access vectors,
-at about 1/47 of the cost. A local model (llama-server, `BREACHWATCH_LOCAL_LLM_URL`,
+at about 1/47 of the cost. A local model (llama-server, `BREACHCOMBER_LOCAL_LLM_URL`,
 default `http://127.0.0.1:8080/v1` / `bonsai`) has a client in
 `enrich/local_llm.py` but isn't in the pipeline: it over-grades AI involvement, and
 as a triage gate it would save almost nothing at DeepSeek prices. Re-run the
@@ -95,21 +95,21 @@ comparisons with `scripts/eval_deepseek.py` and `scripts/eval_local_llm.py`.
 ### LLM spend
 
 Every LLM run records its tokens and cost per model in the `llm_usage` table. Each
-provider stops before its lifetime spend reaches its cap: `BREACHWATCH_LLM_BUDGET_USD`
-for Anthropic (default $50) and `BREACHWATCH_DEEPSEEK_BUDGET_USD` (default $50). Check it with
-`sqlite3 data/breachwatch.db "select sum(cost_usd) from llm_usage"`.
+provider stops before its lifetime spend reaches its cap: `BREACHCOMBER_LLM_BUDGET_USD`
+for Anthropic (default $50) and `BREACHCOMBER_DEEPSEEK_BUDGET_USD` (default $50). Check it with
+`sqlite3 data/breachcomber.db "select sum(cost_usd) from llm_usage"`.
 
 ### Scheduling
 
 ```sh
 cp deploy/*.service deploy/*.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now breachwatch-update.timer breachwatch-web.service
+systemctl --user enable --now breachcomber-update.timer breachcomber-web.service
 ```
 
 ## Configuration
 
-Everything is set in `breachwatch.toml` (commented; safe to commit). API keys are
+Everything is set in `breachcomber.toml` (commented; safe to commit). API keys are
 referenced by file path, so the config holds no secrets:
 
 ```toml
@@ -122,7 +122,7 @@ setting can be overridden by the environment variable noted next to it. Check
 what's in effect, with keys masked:
 
 ```sh
-uv run breachwatch config
+uv run breachcomber config
 ```
 
 ## Deploying with Docker
@@ -131,16 +131,16 @@ uv run breachwatch config
 
 | Service | What it does |
 |---|---|
-| `init` | On first start, builds `data/breachwatch.db` from the committed `snapshot/`, then exits |
+| `init` | On first start, builds `data/breachcomber.db` from the committed `snapshot/`, then exits |
 | `web` | The dashboard and read-only JSON API: no API keys, read-only database connection, read-only filesystem |
-| `updater` | `breachwatch schedule`: an update every `[schedule] update_interval_hours` |
+| `updater` | `breachcomber schedule`: an update every `[schedule] update_interval_hours` |
 | `caddy` | Optional (`--profile caddy`): the public front door on 80/443 with automatic Let's Encrypt HTTPS, for servers that don't already run a web server |
 
 On the server:
 
 ```sh
-git clone <your remote> breachwatch && cd breachwatch
-$EDITOR breachwatch.toml          # [server] domain, budgets, schedule
+git clone <your remote> breachcomber && cd breachcomber
+$EDITOR breachcomber.toml          # [server] domain, budgets, schedule
 mkdir -p .api-keys && chmod 700 .api-keys
 echo -n 'sk-...' > .api-keys/deepseek-api-key   # and the others you use
 chmod 600 .api-keys/*
@@ -149,12 +149,12 @@ docker compose logs -f init updater
 ```
 
 **Behind a web server you already run** (the default): the dashboard listens on
-`127.0.0.1:8000` (set `BREACHWATCH_PORT` in `.env` to change it). Proxy your site to
+`127.0.0.1:8000` (set `BREACHCOMBER_PORT` in `.env` to change it). Proxy your site to
 it, e.g. for nginx with certbot:
 
 ```nginx
 server {
-    server_name breachwatch.example.org;
+    server_name breachcomber.example.org;
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
@@ -178,19 +178,19 @@ the database from it once; after that, `data/` is the live copy. To refresh the
 snapshot from a machine with newer data:
 
 ```sh
-uv run breachwatch db export      # rewrites snapshot/
+uv run breachcomber db export      # rewrites snapshot/
 git add snapshot && git commit -m "Update data snapshot"
 ```
 
 To rebuild a server's database from a newer snapshot, stop the stack, move
-`data/breachwatch.db` aside, and start it again.
+`data/breachcomber.db` aside, and start it again.
 
 **Operations.**
 
-* `docker compose exec updater breachwatch status` shows record counts and the last run per source.
-* `docker compose exec updater breachwatch update --source <name>` runs one source now.
+* `docker compose exec updater breachcomber status` shows record counts and the last run per source.
+* `docker compose exec updater breachcomber update --source <name>` runs one source now.
 * `git pull && docker compose up -d --build` deploys new code.
-* Back up `data/breachwatch.db` with `sqlite3 ... ".backup ..."`, not a plain file copy.
+* Back up `data/breachcomber.db` with `sqlite3 ... ".backup ..."`, not a plain file copy.
 
 **Hardening in place.** The web container holds no keys, opens the database
 read-only, runs as a non-root user on a read-only filesystem with all capabilities
@@ -210,7 +210,7 @@ those bodies first.
 ## Exploited vulnerabilities: zero-day vs n-day (CVE level)
 
 Breach reports name CVEs mostly for famous campaigns, so zero-day vs n-day is also
-measured per vulnerability (`breachwatch vulns`, run by `update`; `src/breachwatch/vulns.py`):
+measured per vulnerability (`breachcomber vulns`, run by `update`; `src/breachcomber/vulns.py`):
 
 * **Exploited CVEs** come from CISA KEV plus VulnCheck KEV (full export via the backup
   endpoint), and **zero-days** from Project Zero's "0day In the Wild" sheet (All tab).
@@ -279,7 +279,7 @@ Incidents carry `third_party` (kind), `third_party_basis` and `campaign`:
   involvement. Leak-site and state-AG listings can't.
 
 Corroborating series live in the `context_series` table. Rebuild them with
-`python -m breachwatch.supplychain`. They are:
+`python -m breachcomber.supplychain`. They are:
 
 * HHS OCR business-associate counts and shares for every year on file, from the
   cached CSVs.
