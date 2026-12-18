@@ -1,5 +1,6 @@
 // Dashboard state lives in the URL query string so views are shareable.
 import { useCallback, useEffect, useState } from 'react'
+import { snapshot } from './api'
 
 export const FILTER_KEYS = [
   'from',
@@ -26,8 +27,12 @@ export type Filters = Partial<Record<FilterKey, string>>
 // Non-filter UI state that also belongs in the URL.
 export type ViewKey = 'sort' | 'order' | 'page' | 'incident'
 
+// A snapshot opened from disk can't rewrite its file:// URL, so its state stays in memory,
+// starting from the view it was exported from.
+let memory = snapshot ? new URLSearchParams(snapshot.search) : null
+
 function read(): URLSearchParams {
-  return new URLSearchParams(window.location.search)
+  return new URLSearchParams(memory ?? window.location.search)
 }
 
 export function useUrlState() {
@@ -49,7 +54,8 @@ export function useUrlState() {
     if (Object.keys(changes).some((k) => (FILTER_KEYS as readonly string[]).includes(k))) next.delete('page')
     const qs = next.toString()
     const url = qs ? `?${qs}` : window.location.pathname
-    if (push) window.history.pushState(null, '', url)
+    if (memory) memory = next
+    else if (push) window.history.pushState(null, '', url)
     else window.history.replaceState(null, '', url)
     setParams(next)
   }, [])

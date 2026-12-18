@@ -22,7 +22,8 @@ from breachwatch import config
 US_FROM, US_TO = "2024-01-01", "2025-06-30"
 COUNTRY_FROM, COUNTRY_TO = "2024-01-01", "2025-12-31"
 # Official notices that name the breached organization.
-NOTICES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker")
+NOTICES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker", "tw_mops", "br_cvm",
+           "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj")
 MIN_GROUP = 40  # claims needed before a group's rate is shown
 NATIONAL_CSV = config.ROOT / "reference" / "national_breach_reports.csv"
 # One official ransomware count per country, chosen to be as close as possible to "one report
@@ -39,6 +40,7 @@ COMPARATORS = {
     "IT": ("ACN", "ransomware_cases", "police or cyber agency", "partly compiled from leak sites"),
     "DE": ("Bundeskriminalamt", "ransomware_cases", "police or cyber agency", "partly compiled from leak sites"),
     "GB": ("Information Commissioner", "ransomware_reports", "data-protection regulator", "notifications; one incident can yield many"),
+    "BR": ("ANPD", "ransomware_reports", "data-protection regulator", "incident processes; personal data only"),
     "US": ("FBI Internet Crime", "ransomware_reports", "police or cyber agency", "complaints; individuals too"),
 }
 
@@ -76,6 +78,29 @@ def national(rows):
     return sorted(out, key=lambda d: -d["leak_claims_per_year"])
 
 
+# Listed companies' own filings: (source, country, label).
+EXCHANGE_FILINGS = (("br_cvm", "BR", "Brazil CVM material facts and market notices"),
+                    ("tw_mops", "TW", "Taiwan MOPS material announcements"))
+
+
+def listed(conn, rows):
+    """Per exchange: cyber-incident filings by listed companies, how many of those incidents
+    also appear on a leak site, and how many of the country's leak-site claims link to a filing."""
+    out = []
+    for source, cc, label in EXCHANGE_FILINGS:
+        filings = conn.execute(
+            """SELECT count(*), sum(sources LIKE '%ransomware_live%'), min(coalesce(reported_date, event_date)) FROM incidents
+               WHERE EXISTS (SELECT 1 FROM json_each(sources) s WHERE s.value = ?)""", (source,)).fetchone()
+        if not filings[0]:
+            continue
+        since = filings[2][:10]
+        claims = [r for r in rows if r["country"] == cc and r["claimed"] >= since]
+        out.append({"exchange": label, "country": cc, "since": since, "filings": filings[0],
+                    "filings_on_leak_site": filings[1] or 0, "leak_claims": len(claims),
+                    "leak_claims_with_filing": sum(1 for r in claims if r["filed_by"] and source in r["filed_by"])})
+    return out
+
+
 def load(conn):
     """One row per leak-site incident: the claim, its victim's country and sector, the
     posting group, and whether an official notice is in the same incident."""
@@ -97,7 +122,7 @@ def load(conn):
             (i["id"], *NOTICES)).fetchone()[0]
         out.append({"country": p.get("country") or "unknown", "sector": p.get("activity") or "Not Found",
                     "group": (json.loads(i["threat_actors"]) or ["unknown"])[0], "claimed": i["claimed"][:10],
-                    "press": bool(p.get("press")), "matched": bool(notices), "filed": filed})
+                    "press": bool(p.get("press")), "matched": bool(notices), "filed": filed, "filed_by": notices})
     return out
 
 
@@ -157,6 +182,7 @@ def main(out_dir: Path):
     countries = rate_rows(window, lambda r: r["country"], "country")[:25]
     for c in countries:
         c["official_data"] = ("named notices" if c["country"] in per_org else
+                              "listed-company filings" if c["country"] in {cc for _, cc, _ in EXCHANGE_FILINGS} else
                               "aggregate counts" if c["country"] in aggregate else "none yet")
 
     datasets = {
@@ -167,13 +193,14 @@ def main(out_dir: Path):
         "uk_aggregate": uk,
         "countries": countries,
         "national": national(rows),
+        "listed": listed(conn, rows),
     }
     code = Path(__file__).read_text()
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, data in datasets.items():
         (out_dir / f"{name}.json").write_text(json.dumps({"rows": data, "meta": [
             {"label": "disclosure_gap.py", "value": code, "type": "code", "lang": "python"},
-            {"label": "Input", "value": "BreachWatch database (ransomware.live claims; CA, WA, IN, MT, VT, DE, IA "
+            {"label": "Input", "value": "Breachcomber database (ransomware.live claims; CA, WA, IN, MT, VT, DE, IA "
                                         "AG notices; HHS OCR; SEC 8-K; ICO statistics) and "
                                         "reference/national_breach_reports.csv (regulator and police statistics, "
                                         "each row with its source URL)"},

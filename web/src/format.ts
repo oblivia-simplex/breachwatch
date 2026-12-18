@@ -100,6 +100,15 @@ const SOURCE_LABELS: Record<string, string> = {
   hhs_ocr: 'HHS OCR',
   vcdb: 'VERIS (VCDB)',
   sec_8k: 'SEC 8-K',
+  br_cvm: 'Brazil CVM filings',
+  tw_mops: 'Taiwan MOPS announcements',
+  ma_ocabr: 'Massachusetts OCABR',
+  md_ag: 'Maryland AG',
+  nh_doj: 'New Hampshire DOJ',
+  sc_dca: 'South Carolina DCA',
+  tx_ag: 'Texas AG',
+  me_ag: 'Maine AG',
+  or_doj: 'Oregon DOJ',
 }
 
 export function label(slug: string | null | undefined): string {

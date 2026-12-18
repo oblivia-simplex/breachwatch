@@ -1,5 +1,5 @@
 [Unit]
-Description=Run BreachWatch update every 6 hours
+Description=Run Breachcomber update every 6 hours
 
 [Timer]
 OnBootSec=10min

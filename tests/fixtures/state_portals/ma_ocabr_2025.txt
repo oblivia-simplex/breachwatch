@@ -1,0 +1,42 @@
+3,205,454
+ Breach 
+Number
+Date 
+Reported
+ To OCA
+Reporting Organization Name
+Reporting 
+Organization 
+Type
+MA 
+Residents 
+Affected
+SSN 
+Breached
+Medical
+Records
+Breached
+Financial
+ Account
+Breached
+Drivers 
+Licenses 
+Breached
+Credit/Debit 
+Numbers 
+Breached
+2025-1 02-Jan-25 The Village Bank Banks & Credit Unions 1 No No Yes No Yes
+2025-2 02-Jan-25 Senior Citizens, Inc. Not-for-profit 1 Yes Yes No Yes No
+Data Breach Notification Report
+The total number of breaches affecting residents:
+2025-28 07-Jan-25 The Village Bank Banks & Credit Unions 1 No No Yes No Yes
+2025-29 07-Jan-25
+Pediatric Home Respiratory Services, 
+LLC d/b/a Pediatric Home Service 
+(“PHS”)
+Health Care 1 Yes Yes No No No
+2025-30 07-Jan-25 Excelsior Orthopaedics, LLP Health Care 248 Yes Yes Yes Yes Yes
+2025-
+1000 07-Jun-25 Tynan & Iannone Other 51 Yes Yes Yes Yes No
+2025-
+1001 07-Jun-25 Withdrawn Withdrawn 0 No No No No No

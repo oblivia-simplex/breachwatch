@@ -1,4 +1,4 @@
-# BreachWatch
+# Breachcomber
 
 Aggregates and monitors data breaches worldwide since 2020: how attackers got
 in, whether AI was involved, who did it, how many people were affected, what it
@@ -287,3 +287,18 @@ Corroborating series live in the `context_series` table. Rebuild them with
   git clone, about 30 MB.
 * `reference/supply_chain_figures.csv`: ITRC, Verizon DBIR and Sonatype figures, each
   quoted from its page, with URL and date read.
+
+## Data licences and attribution
+
+Every source's licence, required credit and restrictions are listed in
+[reference/ATTRIBUTIONS.md](reference/ATTRIBUTIONS.md); the dashboard footer carries the required credits.
+Points that constrain how Breachcomber can be shared:
+
+* VCDB is CC BY-SA 4.0: records adapted from it that are shared publicly must carry CC BY-SA 4.0
+  and say they were modified.
+* CVM filings are ODbL 1.0: a database built from them that is shared publicly must be offered
+  under ODbL.
+* ransomware.live's terms forbid redistributing its data "as if via an API" and commercial use, and
+  require a "Source: Ransomware.live" credit with a link wherever its data is shown.
+* `snapshot/` holds full article and notice-letter text and raw ransomware.live records. Keep the
+  repository private, or strip `body` and the ransomware.live payloads before publishing it.

@@ -21,7 +21,7 @@ from .sources import REGISTRY
 
 # Public deployments switch the interactive API explorer off; the JSON API stays open.
 _docs = {} if not config.PUBLIC else {"docs_url": None, "redoc_url": None, "openapi_url": None}
-app = FastAPI(title="BreachWatch", version="0.1.0", **_docs)
+app = FastAPI(title="Breachcomber", version="0.1.0", **_docs)
 
 # Security headers from the app itself, so they hold even without the Caddy front door.
 _HEADERS = {
@@ -30,7 +30,9 @@ _HEADERS = {
     "X-Frame-Options": "DENY",
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+        "font-src https://fonts.gstatic.com; img-src 'self' data:; "
+        # The snapshot export fetches the font CSS and files to embed them.
+        "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; frame-ancestors 'none'; "
         "base-uri 'self'; form-action 'self'"),
 }
 

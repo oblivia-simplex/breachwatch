@@ -1,0 +1,9 @@
+ Breach 
+Number
+Date 
+Reported To 
+OCA
+Organization Name Breach Type MA Residents Affected SSN Breached Account Number Breached Drivers Licenses Breached Credit/Debit Numbers Breached
+28815 3-Jan-23 The Village Bank Electronic 1 No No No Yes
+28816 30-Dec-22 Adams Street Partners LLC Electronic 6 Yes Yes Yes No
+28817 30-Dec-22 City Enterprises LLC Electronic 9 Yes Yes Yes No

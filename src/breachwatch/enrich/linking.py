@@ -17,6 +17,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+import numpy as np
 import tldextract
 from rapidfuzz import fuzz, process
 
@@ -28,10 +29,17 @@ log = logging.getLogger("breachwatch.linking")
 
 LEAK_SOURCES = ("ransomware_live",)
 # Official notices that name the organization.
-NOTICE_SOURCES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker")
+NOTICE_SOURCES = ("ca_ag", "wa_ag", "in_ag", "mt_doj", "vt_ag", "de_ag", "ia_ag", "hhs_ocr", "sec_tracker", "tw_mops", "br_cvm",
+                  "ma_ocabr", "md_ag", "nh_doj", "sc_dca", "tx_ag", "me_ag", "or_doj")
 NOTICE_LABEL = {"ca_ag": "California AG", "wa_ag": "Washington AG", "in_ag": "Indiana AG", "mt_doj": "Montana DOJ",
                 "vt_ag": "Vermont AG", "de_ag": "Delaware DOJ", "ia_ag": "Iowa AG",
-                "hhs_ocr": "HHS OCR (US health)", "sec_tracker": "SEC 8-K"}
+                "hhs_ocr": "HHS OCR (US health)", "sec_tracker": "SEC 8-K",
+                "tw_mops": "Taiwan stock exchange material announcement (重大訊息)",
+                "br_cvm": "Brazil CVM material fact / market notice (Fato Relevante)",
+                "ma_ocabr": "Massachusetts OCABR", "md_ag": "Maryland AG", "nh_doj": "New Hampshire DOJ",
+                "sc_dca": "South Carolina DCA", "tx_ag": "Texas AG", "me_ag": "Maine AG", "or_doj": "Oregon DOJ"}
+# Exchange filings by country; every other notice source is American.
+NOTICE_COUNTRY = {"tw_mops": "TW", "br_cvm": "BR"}
 # Notices come weeks to months after a claim; occasionally before it.
 WINDOW = (-120, 730)
 CANDIDATES_PER_CLAIM = 3
@@ -49,7 +57,8 @@ CREATE TABLE IF NOT EXISTS record_links (
 """
 
 JUDGE = """You decide whether two records describe the same organization (the same legal entity or
-its direct brand), to match a ransomware leak-site claim to an official US data-breach notice.
+its direct brand), to match a ransomware leak-site claim to an official disclosure: a US data-breach
+notice or a listed company's stock-exchange filing. Names may be in different languages or scripts.
 Different organizations with similar names are NOT the same; when in doubt, answer "no" or
 "unsure". Reply with JSON: {"same": "yes" | "no" | "unsure", "reason": "<one short sentence>"}"""
 
@@ -90,23 +99,48 @@ def pending_pairs(conn: sqlite3.Connection) -> list[tuple[sqlite3.Row, dict, sql
             WHERE s.source IN ({notice_q}) AND s.org_name IS NOT NULL
               AND NOT EXISTS (SELECT 1 FROM json_each(i.sources) x WHERE x.value = 'ransomware_live')""",
         NOTICE_SOURCES).fetchall()
-    keys = [_squash(org_key(n["org_name"])) for n in notices]
-    pairs = []
-    for c in claims:
+    # A notice can be found under its name, its domain label or (exchange filings) its English name.
+    # Notices are bucketed by country so a claim is only compared with notices it could match.
+    buckets: dict[str, tuple[list[str], list[int]]] = {}
+    for i, n in enumerate(notices):
+        p = json.loads(n["payload"] or "{}")
+        keys, owner = buckets.setdefault(NOTICE_COUNTRY.get(n["source"], "US"), ([], []))
+        for v in _variants(n["org_name"], n["org_domain"]) | _variants(p.get("en_name"), None):
+            keys.append(v)
+            owner.append(i)
+    queries: dict[str, list[tuple[int, str]]] = {cc: [] for cc in buckets}
+    payloads = []
+    for ci, c in enumerate(claims):
         p = json.loads(c["payload"])
-        d1 = _day(c["reported_date"] or c["event_date"])
-        found: dict[int, float] = {}
-        for v in _variants(p.get("victim") or c["org_name"], p.get("domain")):
+        payloads.append(p)
+        country = (p.get("country") or "").upper()
+        for cc in ([country] if country else buckets):
+            if cc in buckets:
+                queries[cc] += [(ci, v) for v in _variants(p.get("victim") or c["org_name"], p.get("domain"))]
+    found: dict[int, dict[int, float]] = {}
+    for cc, qs in queries.items():
+        keys, owner = buckets[cc]
+        for start in range(0, len(qs), 1000):
+            batch = qs[start:start + 1000]
             # partial_ratio on squashed strings finds a domain label ("bronsteincarmona") inside a name
-            for _, score, idx in process.extract(v, keys, scorer=fuzz.partial_ratio, limit=8, score_cutoff=90):
-                if len(keys[idx]) < 5 or abs(len(keys[idx]) - len(v)) > max(25, 2 * len(v)):
-                    continue
-                d2 = _day(notices[idx]["reported_date"] or notices[idx]["event_date"])
-                if d1 and d2 and WINDOW[0] <= d2 - d1 <= WINDOW[1]:
-                    found[idx] = max(score, found.get(idx, 0))
-        for idx in sorted(found, key=lambda i: -found[i])[:CANDIDATES_PER_CLAIM]:
+            scores = process.cdist([v for _, v in batch], keys, scorer=fuzz.partial_ratio, score_cutoff=90,
+                                   dtype=np.uint8, workers=-1)
+            for (ci, v), row in zip(batch, scores.astype(int)):
+                hits = np.nonzero(row)[0]
+                d1 = _day(claims[ci]["reported_date"] or claims[ci]["event_date"])
+                for k in hits[np.argsort(-row[hits])][:8]:
+                    if abs(len(keys[k]) - len(v)) > max(25, 2 * len(v)):
+                        continue
+                    idx = owner[k]
+                    d2 = _day(notices[idx]["reported_date"] or notices[idx]["event_date"])
+                    if d1 and d2 and WINDOW[0] <= d2 - d1 <= WINDOW[1]:
+                        found.setdefault(ci, {})[idx] = max(int(row[k]), found.get(ci, {}).get(idx, 0))
+    pairs = []
+    for ci, hits in found.items():
+        c = claims[ci]
+        for idx in sorted(hits, key=lambda i: -hits[i])[:CANDIDATES_PER_CLAIM]:
             if (c["id"], notices[idx]["id"]) not in judged:
-                pairs.append((c, p, notices[idx]))
+                pairs.append((c, payloads[ci], notices[idx]))
     return pairs
 
 
@@ -116,6 +150,8 @@ def _judge(claim: sqlite3.Row, p: dict, notice: sqlite3.Row) -> tuple[dict | Non
                             "description": p.get("description"), "country": p.get("country"),
                             "claimed": (claim["reported_date"] or claim["event_date"] or "")[:10]},
         "official_notice": {"organization": notice["org_name"], "filed_with": NOTICE_LABEL[notice["source"]],
+                            "english_name": json.loads(notice["payload"] or "{}").get("en_name"),
+                            "domain": notice["org_domain"],
                             "reported": notice["reported_date"], "breach_date": notice["event_date"],
                             "notice_excerpt": (notice["body"] or "")[:300]}}, ensure_ascii=False)
     body = {"model": deepseek.MODEL, "response_format": {"type": "json_object"}, "temperature": 0,
@@ -149,6 +185,8 @@ def run(conn: sqlite3.Connection, budget: int = 500, workers: int = 8) -> Counte
             counts[verdict["same"]] += 1
             conn.execute("INSERT OR REPLACE INTO record_links VALUES (?,?,?,?,?,datetime('now'))",
                          (claim["id"], notice["id"], verdict["same"], verdict.get("reason"), deepseek.MODEL))
+            if sum(counts.values()) % 200 == 0:
+                conn.commit()  # don't hold the write lock for the whole run
     conn.commit()
     if usage["calls"]:
         llm.record_usage(conn, usage, "linking", model=deepseek.MODEL)

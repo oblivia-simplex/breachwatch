@@ -1,4 +1,4 @@
-# BreachWatch: one image for the dashboard server and the scheduled updater.
+# Breachcomber: one image for the dashboard server and the scheduled updater.
 #   docker compose up -d        (see README "Deploying with Docker")
 
 # --- frontend ---------------------------------------------------------------

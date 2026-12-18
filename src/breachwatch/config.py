@@ -62,7 +62,7 @@ SEC_CONTACT = setting("sources", "sec_contact", "BREACHWATCH_CONTACT")
 # GDELT throttles hard; this many successful history requests per update keeps runs short.
 GDELT_REQUESTS = int(setting("sources", "gdelt_requests_per_update", "BREACHWATCH_GDELT_REQUESTS", 10))
 
-USER_AGENT = "BreachWatch/0.1 (breach research dashboard)"
+USER_AGENT = "Breachcomber/0.1 (breach research dashboard)"
 
 # --- LLM extraction ------------------------------------------------------------------
 # Lifetime spend caps (USD), enforced from the llm_usage ledger in the database, so they

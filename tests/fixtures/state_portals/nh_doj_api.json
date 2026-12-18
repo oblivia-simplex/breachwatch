@@ -1,0 +1,61 @@
+{
+ "item_count": 3,
+ "total": 3,
+ "last_page": 1,
+ "data": [
+  {
+   "title": "J&J Tax Free Corp.",
+   "id": "74686",
+   "list_content": "<div class='document__detail'>\n        <div class='document__detail__container'>\n        <div class='document__detail__title'><h3><a href='https://mm.nh.gov/files/uploads/doj/remote-docs/j-j-tax-free-20261209.pdf' class='document__detail__link'><span class='document__detail__icon'><img src='https://www.doj.nh.gov/sites/g/files/ehbemt721/files/base-files/icon-pdf.png' aria-label='PDF Document Icon'/></span><span class='document__detail__link__text'>J&J Tax Free Corp.</span></a></h3></div>\n        <div class='document__detail__description'></div>\n        <div class='document__detail__information'><div><strong>Document Format: </strong>PDF</div></div>\n        <div class='document__detail__information'><div><strong>Date: </strong>12/09/2026</div></div>\n        <div class='document__detail__information'></div>\n        <div class='document__detail__information'></div>\n        </div>\n        </div>",
+   "fields": {
+    "nid": [
+     "74686"
+    ],
+    "title": [
+     "J&J Tax Free Corp."
+    ],
+    "field_date_posted": [
+     "2026-12-09"
+    ],
+    "field_document_file": {
+     "uri": "https://mm.nh.gov/files/uploads/doj/remote-docs/j-j-tax-free-20261209.pdf"
+    }
+   }
+  },
+  {
+   "title": "Catholic Charities of Philadelphia",
+   "id": "74676",
+   "list_content": "<div class='document__detail'>\n        <div class='document__detail__container'>\n        <div class='document__detail__title'><h3><a href='https://mm.nh.gov/files/uploads/doj/remote-docs/catholic-charities-philadelphia-20261209.pdf' class='document__detail__link'><span class='document__detail__icon'><img src='https://www.doj.nh.gov/sites/g/files/ehbemt721/files/base-files/icon-pdf.png' aria-label='PDF Document Icon'/></span><span class='document__detail__link__text'>Catholic Charities of Philadelphia</span></a></h3></div>\n        <div class='document__detail__description'></div>\n        <div class='document__detail__information'><div><strong>Document Format: </strong>PDF</div></div>\n        <div class='document__detail__information'><div><strong>Date: </strong>12/09/2026</div></div>\n        <div class='document__detail__information'></div>\n        <div class='document__detail__information'></div>\n        </div>\n        </div>",
+   "fields": {
+    "nid": [
+     "74676"
+    ],
+    "title": [
+     "Catholic Charities of Philadelphia"
+    ],
+    "field_date_posted": [
+     "2026-12-09"
+    ],
+    "field_document_file": {
+     "uri": "https://mm.nh.gov/files/uploads/doj/remote-docs/catholic-charities-philadelphia-20261209.pdf"
+    }
+   }
+  },
+  {
+   "title": "Gaytan & Leevan, LLP",
+   "id": "74691",
+   "list_content": "<div class='document__detail'>\n        <div class='document__detail__container'>\n        <div class='document__detail__title'><h3><a href='https://mm.nh.gov/files/uploads/doj/remote-docs/gaytan-leevan-20261209.pdf' class='document__detail__link'><span class='document__detail__icon'><img src='https://www.doj.nh.gov/sites/g/files/ehbemt721/files/base-files/icon-pdf.png' aria-label='PDF Document Icon'/></span><span class='document__detail__link__text'>Gaytan & Leevan, LLP</span></a></h3></div>\n        <div class='document__detail__description'></div>\n        <div class='document__detail__information'><div><strong>Document Format: </strong>PDF</div></div>\n        <div class='document__detail__information'><div><strong>Date: </strong>12/09/2026</div></div>\n        <div class='document__detail__information'></div>\n        <div class='document__detail__information'></div>\n        </div>\n        </div>",
+   "fields": {
+    "nid": [
+     "74691"
+    ],
+    "title": [
+     "Gaytan & Leevan, LLP"
+    ],
+    "field_date_posted": [
+     "2026-12-09"
+    ]
+   }
+  }
+ ]
+}

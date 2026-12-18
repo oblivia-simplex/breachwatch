@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, type Actor, type Bucket, type CoverageRow, type VulnSummary, type Meta, type Page, type Stats } from './api'
+import { api, snapshot, type Actor, type Bucket, type CoverageRow, type VulnSummary, type Meta, type Page, type Stats } from './api'
 import { BarList, StackedBar, type BarRow } from './components/charts'
 import { AiUsage } from './components/AiUsage'
 import { AttributorBreakdown, ReportingMix, useAttribution } from './components/Attribution'
 import { FlowMap } from './components/FlowMap'
 import { Pattern } from './components/Masthead'
+import { canExport, exportSnapshot } from './snapshot'
 import { Timeline, timelineTable } from './components/Timeline'
 import { ChartCard, TooltipProvider } from './components/chrome'
 import { FilterBar } from './components/FilterBar'
@@ -88,6 +89,13 @@ export default function App() {
   const [page, setPage] = useState<Page | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const onExport = () => {
+    setExporting(true)
+    exportSnapshot()
+      .catch((e) => setError(`Export failed: ${e}`))
+      .finally(() => setExporting(false))
+  }
 
   const sort = params.get('sort') ?? 'date'
   const order = params.get('order') ?? 'desc'
@@ -171,11 +179,27 @@ export default function App() {
     <TooltipProvider>
       <Pattern />
       <header className="top">
-        <h1>BreachWatch</h1>
-        <button className="btn" onClick={cycleTheme} title="Cycle theme: auto / light / dark">
-          Theme: {theme}
-        </button>
+        <h1>Breachcomber</h1>
+        <div className="actions">
+          {canExport && (
+            <button className="btn" onClick={onExport} disabled={exporting} title="Download this view as one self-contained HTML file">
+              {exporting ? 'Exporting…' : 'Export snapshot'}
+            </button>
+          )}
+          <button className="btn" onClick={cycleTheme} title="Cycle theme: auto / light / dark">
+            Theme: {theme}
+          </button>
+        </div>
       </header>
+      {snapshot && (
+        <div className="snapshot-note">
+          <p className="dateline">
+            Data last updated {meta?.last_update ? `${meta.last_update.replace('T', ' ').slice(0, 16)} UTC` : 'unknown'} · snapshot
+            taken {snapshot.created.replace('T', ' ').slice(0, 16)} UTC from {snapshot.source}
+          </p>
+          <p>A static copy: it holds only the views loaded before export, and other filters show as not included.</p>
+        </div>
+      )}
       <section className="band">
         <div>
           <p>
@@ -696,9 +720,21 @@ export default function App() {
 
         <footer>
           <div>
-            Breach data includes Have I Been Pwned (CC BY 4.0), ransomware.live, VERIS Community Database, US state AG and HHS OCR breach
-            portals, SEC Item 1.05 data: The Uptime Report (CC BY 4.0), UK ICO enforcement notices, and ICO data security
-            incident trends (Open Government Licence v3.0).
+            Breach data includes <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a> (CC BY 4.0);
+            leak-site claims — Source: <a href="https://ransomware.live" target="_blank" rel="noreferrer">Ransomware.live</a> (non-commercial
+            use); <a href="https://github.com/vz-risk/VCDB" target="_blank" rel="noreferrer">VERIS Community Database</a> (CC BY-SA 4.0,
+            adapted); US state AG and consumer-protection breach portals (CA, DE, IA, IN, MA, MD, ME, MT, NH, OR, SC, TX, VT, WA; WA via
+            the Washington State Attorney General's Office Consumer Protection Division) and HHS OCR; SEC EDGAR; SEC Item 1.05 data:{' '}
+            <a href="https://theuptimereport.com/sec-cybersecurity-incident-disclosures-8k-item-105/" target="_blank" rel="noreferrer">The Uptime Report</a>{' '}
+            (CC BY 4.0); UK ICO enforcement notices and ICO data security incident trends (contains public sector information licensed
+            under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noreferrer">Open
+            Government Licence v3.0</a>); CourtListener/RECAP (Free Law Project). Brazilian listed-company filings: Fonte: CVM –
+            dados.cvm.gov.br (ODbL 1.0). Taiwanese material announcements: 臺灣證券交易所 and 證券櫃檯買賣中心 OpenAPI (TWSE and TPEx), under
+            the Open Government Data License, version 1.0 (政府資料開放授權條款－第1版). News via{' '}
+            <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">The GDELT Project</a> and outlet RSS feeds (each item
+            links its publisher); AI operations: hackingincidents.ai, Unsupervised Learning (MIT). Vulnerabilities: CISA KEV, VulnCheck KEV,
+            Google Project Zero "0day In the Wild", CVE® List (MITRE). Actors: MISP galaxy. Supply-chain context: OpenSSF
+            malicious-packages, ITRC, Verizon DBIR, Sonatype (figures linked in place).
           </div>
           <div>
             {meta?.last_update ? `Incidents last rebuilt ${meta.last_update.replace('T', ' ').slice(0, 16)} UTC` : 'No data yet'}

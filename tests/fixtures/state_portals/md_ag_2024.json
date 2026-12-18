@@ -1,0 +1,31 @@
+{
+ "value": [
+  {
+   "Id": 4,
+   "Title": "U.S. Drug Mart",
+   "Date_x0020_Received": "1/3/2024",
+   "No_x0020_of_x0020_Maryland_x0020": "1",
+   "Information_x0020_Breached": "Names, mailing address, and prescribing information",
+   "How_x0020_Breach_x0020_Occurred": "An unknown actor accessed the server used to host USDM data without authorization",
+   "Case_x0020_No_x002e_": "ITU-374102.pdf"
+  },
+  {
+   "Id": 5,
+   "Title": "Micro Merchant Systems, Inc.",
+   "Date_x0020_Received": "1/3/2024",
+   "No_x0020_of_x0020_Maryland_x0020": "1",
+   "Information_x0020_Breached": "Names, mailing address, and prescribing information",
+   "How_x0020_Breach_x0020_Occurred": "An unknown actor accessed the server used to host USDM data without authorization",
+   "Case_x0020_No_x002e_": "ITU-374102.pdf"
+  },
+  {
+   "Id": 6,
+   "Title": "Barrick Gold Corporation",
+   "Date_x0020_Received": "1/3/2024",
+   "No_x0020_of_x0020_Maryland_x0020": "2",
+   "Information_x0020_Breached": "Name and SSN",
+   "How_x0020_Breach_x0020_Occurred": "Ransomware attack due to a zero-day vulnerability of MOVEit file transfer system",
+   "Case_x0020_No_x002e_": "ITU-374104.pdf"
+  }
+ ]
+}

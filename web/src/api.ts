@@ -1,4 +1,4 @@
-// Types and fetchers for the BreachWatch read API (src/breachwatch/api.py).
+// Types and fetchers for the Breachcomber read API (src/breachwatch/api.py).
 
 export interface Bucket {
   key: string
@@ -188,11 +188,33 @@ export interface Meta {
   today: string
 }
 
+// A static snapshot (snapshot.ts) carries its API responses in the page.
+export interface Snapshot {
+  created: string
+  source: string
+  search: string
+  responses: Record<string, unknown>
+}
+declare global {
+  interface Window {
+    __BREACHWATCH_SNAPSHOT__?: Snapshot
+  }
+}
+export const snapshot = window.__BREACHWATCH_SNAPSHOT__
+// Every response loaded this session, by URL, for exporting a snapshot.
+export const recorded = new Map<string, unknown>()
+
 async function get<T>(path: string, params?: URLSearchParams, signal?: AbortSignal): Promise<T> {
   const url = params && [...params].length ? `${path}?${params}` : path
+  if (snapshot) {
+    if (url in snapshot.responses) return snapshot.responses[url] as T
+    throw new Error('this view is not included in the snapshot')
+  }
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${path}`)
-  return res.json() as Promise<T>
+  const data = await res.json()
+  recorded.set(url, data)
+  return data as T
 }
 
 export interface AiOperation {

@@ -39,7 +39,7 @@ _US_STATES = set(
 
 
 def _headers() -> dict[str, str]:
-    return {"User-Agent": f"BreachWatch/0.1 {config.SEC_CONTACT}"}
+    return {"User-Agent": f"Breachcomber/0.1 {config.SEC_CONTACT}"}
 
 
 def sector_from_sic(sic) -> str | None:

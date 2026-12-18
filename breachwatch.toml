@@ -1,4 +1,4 @@
-# BreachWatch configuration.
+# Breachcomber configuration.
 #
 # Safe to commit: API keys are referenced by file path, and the key files themselves
 # live in .api-keys/ (git-ignored, never copied into the Docker image). Relative paths

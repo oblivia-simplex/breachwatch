@@ -1,5 +1,5 @@
 [Unit]
-Description=BreachWatch incremental data update
+Description=Breachcomber incremental data update
 After=network-online.target
 Wants=network-online.target
 

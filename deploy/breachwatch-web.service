@@ -1,5 +1,5 @@
 [Unit]
-Description=BreachWatch dashboard
+Description=Breachcomber dashboard
 After=network-online.target
 
 [Service]

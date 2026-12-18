@@ -170,6 +170,29 @@ header.top {
   padding: 8px 16px 20px;
   color: var(--accent);
 }
+header.top .actions {
+  display: flex;
+  gap: 8px;
+}
+
+.snapshot-note {
+  max-width: 1400px;
+  margin: 0 auto 12px;
+  padding: 8px 16px;
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.snapshot-note p {
+  margin: 2px 0;
+}
+
+.snapshot-note .dateline {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
 header.top h1 {
   font-family: var(--font-mono);
   font-size: clamp(32px, 6vw, 52px);

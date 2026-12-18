@@ -12,6 +12,7 @@ dependencies = [
     "feedparser>=6.0.14",
     "httpx>=0.29.0",
     "lxml>=6.2.1",
+    "numpy>=2.5.5",
     "pycountry>=26.2.16",
     "pypdf>=7.4.0",
     "python-dateutil>=4.0.0",

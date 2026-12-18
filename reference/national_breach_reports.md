@@ -2,15 +2,17 @@
 
 Companion to `national_breach_reports.csv` (one row per country × regulator × period × metric [× sector]).
 Purpose: compare leak-site victim counts per country with what national regulators/agencies record, and
-explain the gap. Compiled 2026-12-17. Every CSV row comes from a document that was fetched (URLs in the CSV);
-values read off chart images are flagged in `notes`.
+explain the gap. Compiled 2026-12-17; Belgium, Finland, Brazil and Korea PIPC were added 2026-12-18. Every CSV row
+comes from a document that was fetched (URLs in the CSV). Values read off chart images are flagged in `notes`.
+Rows taken from press coverage, because the agency's own site blocks automated access, say "Secondary source" in
+`notes`.
 
 ## How to read the metrics (comparability)
 
 | metric | meaning | typical source |
 |---|---|---|
-| `ransomware_reports` | breach/incident **notifications** whose cause is ransomware | OAIC, ICO, CNIL, AP, KISA, NPA, WA AG, IC3 |
-| `ransomware_cases` | ransomware **incidents/cases** an agency handled or identified (often deduplicated) | ANSSI, CSA SG, AP (attacks), ANCI |
+| `ransomware_reports` | breach/incident **notifications** whose cause is ransomware | OAIC, ICO, CNIL, AP, KISA, NPA, WA AG, IC3, ANPD (BR), APD (BE, 2022 only) |
+| `ransomware_cases` | ransomware **incidents/cases** an agency handled or identified (often deduplicated) | ANSSI, CSA SG, AP (attacks), ANCI, CCB (BE), NCSC-FI |
 | `cyber_reports` | notifications caused by cyber attack / hacking / unauthorised access | most DPAs |
 | `malicious_attack_reports` | broader "malicious or criminal" class incl. social engineering, insider theft | OAIC, PPC, OPC CA |
 | `all_breach_reports` | all notifications regardless of cause | all |
@@ -32,11 +34,23 @@ Key caveats, all of which push regulator counts **away** from a one-row-per-vict
    is voluntary/police-based (JP, SG, KR in some halves).
 4. **Period definitions.** Most are calendar periods by *date reported/received*. Exceptions, encoded in `period` as
    `YYYY-MM/YYYY-MM`: Japan PPC fiscal year (Apr–Mar), Canada OPC/Alberta (Apr–Mar), NZ OPC (Jul–Jun),
-   South Africa (Apr–Mar), Washington AG report year (`2025-07-24/2026-07-23`), Chile ANCI 2025-03/2025-12. Japan
+   South Africa (Apr–Mar), Washington AG report year (`2025-07-24/2026-07-23`), Chile ANCI 2025-03/2025-12,
+   NCSC-FI January–October year-to-date counts (`2024-01/2024-10`), and part-year rows for 2026 (BR ANPD
+   `2026-01-01/2026-12-18`, BE CCB `2026-01-01/2026-09-28`). Japan
    PPC quarterly rows are mapped to calendar quarters (FY Q1 = calendar Q2). PPC counts at *processing* completion,
    not receipt. HHS OCR counts by breach year.
 5. **Revisions.** Later reports revise earlier periods (OAIC 2024-H1 527→518; KISA 2024 ransomware 195→192; WA AG
    2023 ransomware 49→66). Rows record the value in the cited document.
+6. **Thresholds and who must report vary a lot across the 2026-12-18 additions.**
+   - Brazil (ANPD) and Korea (PIPC) count personal-data notifications, one per controller. Their volumes are
+     small: hundreds a year, against thousands at the EU DPAs.
+   - Korea requires a report for any hacking-caused leak, but otherwise only above 1,000 people or for
+     sensitive data.
+   - Belgium's APD and Finland's Ombudsman count GDPR Art.33 notifications. Vendor incidents fan out into many
+     notifications, and the human-error share is about 40–50%.
+   - Belgium's CCB and Finland's NCSC-FI count incidents reported to a CSIRT. These are attacks, not
+     notifications, are mostly voluntary, and are not limited to personal data. Their ransomware counts
+     (about 100–120 a year in BE, about 20–40 in FI) are the figures to set against leak-site victim counts.
 
 ## Country notes
 
@@ -47,6 +61,10 @@ Key caveats, all of which push regulator counts **away** from a one-row-per-vict
   NDB statistics dashboard (https://www.oaic.gov.au/privacy/notifiable-data-breaches/notifiable-data-breach-statistics-dashboard)
   and an xlsx on data.gov.au (dataset `notifiable-data-breaches-ndb-scheme`, CC BY 4.0) — the Jul–Dec 2025 xlsx has
   cyber incident totals but **no ransomware split**. 2025-H1 ransomware is only in the dashboard (not extracted).
+  A second attempt on 2026-12-18 also failed. oaic.gov.au, cyber.gov.au (the ASD Annual Cyber Threat Report
+  2025-26, which cites NDB figures) and computerweekly.com all returned 403 to automated clients. Pinsent Masons
+  write-ups give no ransomware count. data.gov.au still holds only the Jul–Dec 2025 xlsx. **2025 ransomware
+  counts remain open**; they need a manual read of the dashboard in a normal browser.
 - **Ransomware notifications:** 2022-H2 64, 2023-H1 53, 2023-H2 56, 2024-H1 49, 2024-H2 60.
 - **Counting:** primary notifications only (multi-entity incidents counted once; secondary notifications reported
   separately, e.g. 121 secondary in 2023-H2). Mandatory since 2018-02-22 for APP entities (>AUD 3m turnover plus
@@ -86,13 +104,24 @@ Key caveats, all of which push regulator counts **away** from a one-row-per-vict
   "malicious purpose" (不正の目的) 758–1,808 per quarter; cause "unauthorised access" only for reports filed directly
   with PPC (443 / 3,878 / 1,256 by FY). **No ransomware split.** Controller and processor both report; dominated by
   misdelivery of sensitive (medical/pharmacy) data, so `all_breach_reports` is not comparable with ransomware.
+  Checked again 2026-12-18: the FY2024 annual report (070610_annual_report.pdf) and the 2026 quarterly 漏えい等報告
+  PDFs mention ransomware only in case narratives. They give no count.
 
 ### South Korea — MSIT / KISA
 - MSIT press releases (semi-annual and annual "사이버 위협 동향", hwpx attachments) give intrusion-incident reports
   (침해사고 신고) to KISA by type: total 473–1,349 per half; **ransomware 118 (2022-H1), 207, 134, 124, 92, 103, 82,
   192, 145 (2026-H1)**. Annual 2024 ransomware 192, 2025 274.
 - Reporting mandatory for ICT service providers (Network Act Art.48-3; 24h), voluntary for others. Not limited to
-  personal data. PIPC (개인정보보호위원회) leak-report statistics were not extracted in this pass.
+  personal data.
+- **PIPC/KISA** leak reports (개인정보 유출 신고, PIPA Art.34): 318 / 307 / 447 (2023–25). Hacking caused
+  151 / 171 / 276 of them.
+  - The 2025 figure for "ransomware and web shells etc." is 96. Ransomware is not separated, so there is no
+    ransomware row.
+  - Rows come from Byline Network coverage of the annual PIPC/KISA trend reports, because pipc.go.kr's
+    robots.txt disallows its board pages.
+  - Threshold (from prior knowledge): 1,000+ data subjects, sensitive data or unique identifiers, or any leak
+    caused by hacking.
+  - Press reports 1,019 leak reports for Jan–Oct 2026. No row was added for that.
 
 ### Singapore — CSA
 - Singapore Cyber Landscape: ransomware cases reported to CSA 132 (2022), 132 (2023), 159 (2024), 165 (2025);
@@ -113,10 +142,26 @@ Key caveats, all of which push regulator counts **away** from a one-row-per-vict
   18 ransomware cases 1 Mar–30 Dec 2025; account compromise 41% of reports. Total not given.
 
 ### Brazil — ANPD
-- ANPD receives Comunicados de Incidente de Segurança (CIS) under LGPD art.48 / Resolução CD/ANPD 15/2024
-  (3 working days; from prior knowledge). Statistics are published **only as Power BI dashboards** ("Painel BI CIS 2026", "Painel BI CIS
-  21-26") linked from https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis
-  — not extractable without a browser; no rows recorded. Secondary sources cite roughly 350 CIS/year 2023–2025.
+- ANPD receives Comunicados de Incidente de Segurança (CIS) under LGPD art.48. Resolução CD/ANPD 15/2024 sets a
+  3-working-day deadline (stated on the ANPD CIS page). Threshold: confirmed incident, personal data, and possible
+  "risco ou dano relevante" to data subjects. Each controller files.
+- Statistics are published **only as Power BI dashboards** linked from
+  https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis :
+  "Painel BI CIS 2026", "Painel BI CIS 2025", a 2021–2026 panel and a PAI (investigation process) panel. The
+  ANPD open-data page says ANPD publishes no open dataset ("não existe base de dados abertos específica"), and
+  there is no CIS CSV. Values were read from the 2021–2026 report's own query responses in headless Chrome.
+- **CIS per year:** 276 / 352 / 333 / 395 (2022–25). 2026 up to 18 Dec: 1,261.
+- **Ransomware CIS:** 99 / 131 / 79 / 86 (2022–25), and 145 in 2026 so far. The form has two ransomware types:
+  with data transfer or publication (56 / 61 / 30 / 41) and without (43 / 70 / 49 / 45). By half-year: 47, 52,
+  67, 64, 44, 35, 55, 31.
+- **Cyber CIS:** 206 / 254 / 243 / 297. This total is summed here from the cyber incident types.
+- **Counting:** one record per CIS process. Preliminary and complementary filings of the same incident share
+  one process; the distinct process count equals the record count. Each record has one incident-type field.
+- **Volumes are tiny** for a country of 200m+ people, compared with 1,200–40,000 a year at the DPAs above. That
+  suggests under-reporting or a high effective threshold. Compare with leak-site counts before drawing
+  conclusions.
+- 2026 jumped: Q4 alone had 720 CIS, against 74–122 per quarter in 2025. The rise is spread across sectors, and
+  the dashboard gives no reason. Check the cause before comparing 2026 with earlier years.
 
 ### United States (aggregates complementing per-filing state-AG data)
 - **FBI IC3** annual reports: ransomware complaints 2,385 (2022), 2,825 (2023), 3,156 (2024), 3,611 (2025), with
@@ -129,15 +174,17 @@ Key caveats, all of which push regulator counts **away** from a one-row-per-vict
 - SEC publishes no Item 1.05 count.
 
 ### United Kingdom — ICO
-- Quarterly "data security incident trends" (already in BreachWatch DB, `context_series` / `ico_cyber_reports`);
+- Quarterly "data security incident trends" (already in Breachcomber DB, `context_series` / `ico_cyber_reports`);
   included in the CSV as GB rows (ransomware and total cyber, 2022-Q1 → 2026-Q3). Multi-controller spikes (2023-Q2).
 
 ### Not covered / nothing usable found in this pass
 - India CERT-In (annual reports not published for recent years in fetchable form), Taiwan (資安署 publishes no
   ransomware counts found), Mexico (INAI dissolved 2025; successor publishes no breach statistics found),
   Colombia SIC, Kenya ODPC, Nigeria NDPC, UAE, Saudi NCA, Israel INCD: not checked in depth / no regulator count found.
-  Japan PPC ransomware split, Korea PIPC, HKCERT, CERT NZ, Singapore PDPC and Australia 2025 ransomware (dashboard-only)
-  remain open.
+  Still open: HKCERT, CERT NZ, Singapore PDPC, and Australia's 2025 ransomware counts (dashboard only, site blocked).
+  Also open are the Belgian CCB counts for 2024–25 (site blocked) and full-year NCSC-FI counts. Japan PPC was
+  checked: it publishes no ransomware split. Korea PIPC has no ransomware split either; it groups ransomware with
+  web shells.
 
 ### Europe (GDPR DPAs plus national cyber agencies)
 All EU/EEA data protection authorities count **GDPR Art.33 notifications** (personal data only, risk threshold,
@@ -185,7 +232,26 @@ so vendor incidents dominate some years. National cyber agencies and police coun
     of them ransomware. The only cause split is 341 attacks by outsiders in 2022.
   - **Denmark, Datatilsynet:** 9,537 / 9,624 / 9,849 (2023–25).
   - **Norway, Datatilsynet:** 2,822 / 3,191 / 3,016 (2023–25). Intentional attacks 305 (2024) and 296 (2025).
-- **Not done:** Belgium APD/GBA, Finland, the BSI Lagebericht, Garante totals before 2025, German state DPAs.
+- **Belgium.**
+  - **APD/GBA** annual reports: breach notifications 1,426 / 1,292 / 1,455 / 1,216 (2022–25).
+  - Only the 2022 report gives counts by cause: hacking, phishing and malware 361, of which 135 ransomware
+    (37%). About 8% of those were municipalities and a similar share hospitals or care homes.
+  - Later reports give only shares: hacking/phishing/malware 32% (2023) and 35% (2024). In 2025, phishing was
+    9.85% under a new breach-type scheme. There are no ransomware counts.
+  - **CCB** (national CSIRT; voluntary reports plus NIS2 since 2024-10): ransomware cases 101 (2022) and 120
+    (2023), from CCB's analyst quoted by VRT. Cyber incident reports 372 (2024), 556 (2025) and 588 for
+    Jan–28 Sep 2026, from the Brussels Times and ITdaily.
+  - ccb.belgium.be and news.belgium.be return Akamai "Access Denied" to automated clients, so CCB's own pages were
+    not fetched. Search-engine snippets of the CCB "Key figures 2025" page give ransomware incidents 105 (2025) and
+    109 (2024). Those are **not verified**, so there are no rows for them.
+- **Finland.**
+  - **Tietosuojavaltuutettu:** breach notifications 5,446 / 6,894 / 7,152 / 7,355 (2022–25), from the annex
+    tables of the annual reports. There is no cause split. The text says ransomware is reported "regularly",
+    usually entering through firewalls or VPN devices.
+  - **NCSC-FI** (Traficom): ransomware cases reported Jan–Oct 2024: 16; same period 2023: 25. About 40 a year on
+    average. Full-year counts were not found in the monthly Kybersää issues, and the annual review gives only
+    a strain ranking (Akira first). Total cyber incident reports were 20,890 in 2025, all types, with no row.
+- **Not done:** the BSI Lagebericht, Garante totals before 2025, German state DPAs.
   NIS2 incident counts are not published yet, except INCIBE: 401 incidents at NIS2 operators in 2025.
 - **Organisations named:**
   - Only through sanctions and decisions: the CNIL sanctions dataset, AEPD resolutions, Garante provvedimenti, AP

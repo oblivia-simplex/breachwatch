@@ -1,4 +1,4 @@
-# BreachWatch on a public server: dashboard + scheduled updater, and optionally Caddy.
+# Breachcomber on a public server: dashboard + scheduled updater, and optionally Caddy.
 #
 #   1. Edit breachwatch.toml (at least [server] domain).
 #   2. Put API keys in .api-keys/, one file per key, as named in breachwatch.toml.
