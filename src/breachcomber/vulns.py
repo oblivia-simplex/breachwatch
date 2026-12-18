@@ -288,6 +288,7 @@ def summary(conn: sqlite3.Connection, year_from: int | None = None, year_to: int
             "n_day": sum(r["timing"] == "n_day" for r in rs),
             "unknown": sum(r["timing"] is None for r in rs),
             "p0": sum(1 for r in rs if r["p0_patched"]),
+            "cisa": sum("cisa" in json.loads(r["catalogs"]) for r in rs),
             "zero_day_by_evidence": sum(r["basis"] == "evidence_before_publication" for r in rs),
             "median_days_to_exploit": statistics.median(lags) if lags else None,
             "median_days_to_public_exploit": statistics.median(xdb) if xdb else None,

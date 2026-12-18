@@ -237,6 +237,7 @@ export interface VulnYear {
   n_day: number
   unknown: number
   p0: number
+  cisa: number
   zero_day_by_evidence: number
   median_days_to_exploit: number | null
   median_days_to_public_exploit: number | null

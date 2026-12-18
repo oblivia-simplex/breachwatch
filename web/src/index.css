@@ -227,7 +227,7 @@ header.top h1 {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 14px;
   align-items: end;
   background: var(--surface-1);
   border: 1px solid var(--accent);
@@ -265,6 +265,22 @@ header.top h1 {
 }
 .filters .spacer {
   flex: 1;
+}
+.filters-toggle {
+  display: none;
+}
+@media (max-width: 700px) {
+  .filters-toggle {
+    display: inline-block;
+  }
+  .filters:not(.open) .more {
+    display: none;
+  }
+  /* Opened, the full list scrolls inside the sticky bar instead of covering the page. */
+  .filters.open {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
 }
 .btn {
   background: transparent;

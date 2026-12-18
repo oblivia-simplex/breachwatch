@@ -58,7 +58,7 @@ export function FilterBar({
   const tax = meta?.taxonomy
 
   const select = (key: FilterKey, name: string, options: [string, string][]) => (
-    <label>
+    <label className="more">
       {name}
       <select value={filters[key] ?? ''} onChange={(e) => update({ [key]: e.target.value || null })}>
         <option value="">All</option>
@@ -74,8 +74,11 @@ export function FilterBar({
   )
 
   const hasFilters = Object.keys(filters).length > 0
+  // On narrow screens only Period and Search show until the rest are opened.
+  const [open, setOpen] = useState(false)
+  const active = Object.keys(filters).filter((k) => k !== 'q' && k !== 'from' && k !== 'to').length
   return (
-    <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filters">
+    <form className={open ? 'filters open' : 'filters'} onSubmit={(e) => e.preventDefault()} aria-label="Filters">
       <label>
         Period
         <select
@@ -93,11 +96,11 @@ export function FilterBar({
           {!current && <option value="custom">Custom range</option>}
         </select>
       </label>
-      <label>
+      <label className="more">
         From
         <input type="date" min={start} max={today} value={filters.from ?? start} onChange={(e) => update({ from: e.target.value === start ? null : e.target.value })} />
       </label>
-      <label>
+      <label className="more">
         To
         <input type="date" min={start} max={today} value={filters.to ?? today} onChange={(e) => update({ to: e.target.value === today ? null : e.target.value })} />
       </label>
@@ -132,6 +135,9 @@ export function FilterBar({
         Search
         <input type="search" placeholder="Organization, domain, CVE…" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
+      <button type="button" className="btn filters-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? 'Fewer filters' : active ? `More filters (${active} set)` : 'More filters'}
+      </button>
       <span className="spacer" />
       {hasFilters && (
         <button

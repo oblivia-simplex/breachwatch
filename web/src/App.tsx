@@ -169,6 +169,12 @@ export default function App() {
   const scCtx = useSupplyChainContext()
   const tpYears = (stats?.third_party_yearly ?? []).filter((d) => d.year >= '2020')
   const hhsLine = hhsShareLine(scCtx, (filters.from ?? start).slice(0, 4))
+  // When the latest year jumps, say whether CISA's curated list jumped with it or only VulnCheck's.
+  const [vPrev, vLast] = vulns?.years.slice(-2) ?? []
+  const vulnGrowth =
+    vPrev && vLast && vLast.total > 1.3 * vPrev.total
+      ? ` ${vLast.year} has ${full(vLast.total)} CVEs against ${full(vPrev.total)} in ${vPrev.year}, but CISA KEV went only from ${full(vPrev.cisa)} to ${full(vLast.cisa)}: most of the rise is CVEs listed by VulnCheck alone, so it may reflect VulnCheck listing more rather than more exploitation.`
+      : ''
   const uk = useUkBaseRates(fp.get('from') ?? start, fp.get('to') ?? undefined)
   const ukShift = uk ? phishingShift(uk.quarters) : null
   const timingCves = (k: string) => stats?.exploit_timing_cves.find((b) => b.key === k)?.cves ?? 0
@@ -657,6 +663,7 @@ export default function App() {
                 {vulns?.catalogs.vulncheck_kev
                   ? ` Catalogs: CISA KEV ${full(vulns.catalogs.cisa_kev ?? 0)}, VulnCheck KEV ${full(vulns.catalogs.vulncheck_kev)}, Project Zero ${full(vulns.catalogs.p0_itw ?? 0)}.`
                   : ''}
+                {vulnGrowth}
               </>
             }
             table={
@@ -669,6 +676,7 @@ export default function App() {
                       { key: 'u', label: 'Unknown', num: true },
                       { key: 's', label: '0-day share (known)', num: true },
                       { key: 'p', label: 'In Project Zero list', num: true },
+                      { key: 'c', label: 'In CISA KEV', num: true },
                       { key: 'd', label: 'Median days to exploitation (n-day)', num: true },
                       { key: 'x', label: 'Median days to public exploit', num: true },
                     ],
@@ -679,6 +687,7 @@ export default function App() {
                       u: full(v.unknown),
                       s: v.zero_day + v.n_day ? `${Math.round((100 * v.zero_day) / (v.zero_day + v.n_day))}%` : '—',
                       p: full(v.p0),
+                      c: full(v.cisa),
                       d: v.median_days_to_exploit ?? '—',
                       x: v.median_days_to_public_exploit ?? '—',
                     })),
