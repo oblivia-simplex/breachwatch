@@ -187,8 +187,8 @@ export default function App() {
       <header className="top">
         <h1>Breachcomber</h1>
         <div className="actions">
-          {canExport && (
-            <button className="btn" onClick={onExport} disabled={exporting} title="Download this view as one self-contained HTML file">
+          {canExport && meta?.snapshot !== false && (
+            <button className="btn" onClick={onExport} disabled={exporting} title="Download the whole dashboard as one self-contained HTML file that works offline">
               {exporting ? 'Exporting…' : 'Export snapshot'}
             </button>
           )}
@@ -201,9 +201,9 @@ export default function App() {
         <div className="snapshot-note">
           <p className="dateline">
             Data last updated {meta?.last_update ? `${meta.last_update.replace('T', ' ').slice(0, 16)} UTC` : 'unknown'} · snapshot
-            taken {snapshot.created.replace('T', ' ').slice(0, 16)} UTC from {snapshot.source}
+            taken {snapshot.created.replace('T', ' ').slice(0, 16)} UTC
           </p>
-          <p>A static copy: it holds only the views loaded before export, and other filters show as not included.</p>
+          <p>An offline copy of the whole dashboard as it stood then: every filter, search and incident works from this one file.</p>
         </div>
       )}
       <section className="band">

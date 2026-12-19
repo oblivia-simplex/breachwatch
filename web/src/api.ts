@@ -1,4 +1,6 @@
 // Types and fetchers for the Breachcomber read API (src/breachcomber/api.py).
+import { Engine, type CorePack, type DetailsPack } from './snapshot/engine'
+import { unpack } from './snapshot/pack'
 
 export interface Bucket {
   key: string
@@ -184,16 +186,15 @@ export interface Meta {
   runs: { task: string; last_success: string | null; last_attempt: string; last_status: string | null }[]
   sources: { source: string; records: number; last_seen: string }[]
   last_update: string | null
+  snapshot?: boolean
   start_date: string
   today: string
 }
 
-// A static snapshot (snapshot.ts) carries its API responses in the page.
+// A static snapshot (snapshot.ts) carries the data in the page and answers these calls itself.
 export interface Snapshot {
   created: string
-  source: string
   search: string
-  responses: Record<string, unknown>
 }
 declare global {
   interface Window {
@@ -201,20 +202,30 @@ declare global {
   }
 }
 export const snapshot = window.__BREACHCOMBER_SNAPSHOT__
-// Every response loaded this session, by URL, for exporting a snapshot.
-export const recorded = new Map<string, unknown>()
+
+let engine: Promise<Engine> | undefined
+/** The snapshot's stand-in for the server, started on first use. */
+function offline(): Promise<Engine> {
+  return (engine ??= unpack<CorePack>('bc-core').then((core) => {
+    const e = new Engine(core)
+    // Incident details are a second pack: read it once the page has drawn, or as soon as one is opened.
+    let started = false
+    e.onDetailsWanted = () => {
+      if (started) return
+      started = true
+      unpack<DetailsPack>('bc-details').then((d) => e.setDetails(d), (err) => e.setDetails(err instanceof Error ? err : new Error(String(err))))
+    }
+    setTimeout(e.onDetailsWanted, 1500)
+    return e
+  }))
+}
 
 async function get<T>(path: string, params?: URLSearchParams, signal?: AbortSignal): Promise<T> {
   const url = params && [...params].length ? `${path}?${params}` : path
-  if (snapshot) {
-    if (url in snapshot.responses) return snapshot.responses[url] as T
-    throw new Error('this view is not included in the snapshot')
-  }
+  if (snapshot) return (await offline()).get(url) as Promise<T>
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${path}`)
-  const data = await res.json()
-  recorded.set(url, data)
-  return data as T
+  return (await res.json()) as T
 }
 
 export interface AiOperation {

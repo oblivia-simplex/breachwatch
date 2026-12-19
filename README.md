@@ -207,6 +207,28 @@ listings are criminals' claims, shown as such. Note that `snapshot/` contains th
 fetched article and letter text, so keep the repository private unless you strip
 those bodies first.
 
+## Offline snapshot
+
+**Export snapshot** in the dashboard's header downloads the whole site as one HTML file
+(about 5 MB) that works from disk with no server: every filter, search, sort and incident
+detail, as of the export. It is for passing around internally; `[server] public = true`
+turns the button and its data endpoints off, since the file holds every incident,
+including the ransomware.live claims, whose terms don't allow redistributing the dataset.
+
+How it fits in 5 MB: the page doesn't carry saved responses but the data itself, as two
+compressed packs (`src/breachcomber/offline.py`), and answers the dashboard's API calls
+in the browser (`web/src/snapshot/engine.ts`). The packs hold only what the pages show
+(no article or letter text), one array per column, with repeats and anything that can be
+recomputed left out. The first export after the data changes takes about 12 seconds
+while the server builds the packs; they are then cached in `data/snapshot-cache/`.
+
+The engine mirrors `api.py` by hand. After changing either, check they still agree,
+against a running server:
+
+```sh
+cd web && npm run parity -- http://127.0.0.1:8000
+```
+
 ## Exploited vulnerabilities: zero-day vs n-day (CVE level)
 
 Breach reports name CVEs mostly for famous campaigns, so zero-day vs n-day is also

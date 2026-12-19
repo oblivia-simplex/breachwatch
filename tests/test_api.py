@@ -185,3 +185,74 @@ def test_security_and_cache_headers(client):
     assert r.headers["cache-control"].startswith("public")
     a = client.get("/api/stats?country=US").json()
     assert client.get("/api/stats?country=US").json() == a  # served from the cache the second time
+
+
+def _pack(client, part):
+    import json
+    import lzma
+
+    res = client.get(f"/api/snapshot/{part}")
+    assert res.status_code == 200
+    return json.loads(lzma.decompress(res.content))
+
+
+def test_snapshot_core_pack_rebuilds_every_incident(client):
+    from breachcomber import offline
+
+    core = _pack(client, "core")
+    cols = core["cols"]
+    ids = {i["id"] for i in client.get("/api/incidents?limit=500").json()["items"]}
+    assert len(cols["id"]) == len(ids) == 60
+    # Ids left out are recomputed from the organization and leak-site group.
+    rebuilt = {i or offline.leak_id(org, group) for i, org, group in zip(cols["id"], cols["org_name"], cols["leak"])}
+    assert rebuilt == ids
+    assert all(isinstance(v, list) for v in cols["threat_actors"])
+    assert core["static"]["meta"]["snapshot"] is True
+    assert {"actors", "coverage", "ai_ops", "claims"} <= set(core["static"])
+
+
+def test_snapshot_details_pack_matches_detail_endpoint(client):
+    from breachcomber import offline
+
+    core, d = _pack(client, "core"), _pack(client, "details")
+    n = sum(count for _, count in d["runs"])
+    assert n == len(d["rec"]["inc"]) == len(d["rec"]["shape"])
+    assert sum(len(d["shapes"][s]) for s in d["rec"]["shape"]) == len(d["refs"]) == sum(len(v) for v in d["values"])
+    assert d["refs"].count(1) == len(d["ev"])
+    # Walk the pack the way the page does and compare one incident's facts with the API.
+    cols = core["cols"]
+    ids = [i or offline.leak_id(o, g) for i, o, g in zip(cols["id"], cols["org_name"], cols["leak"])]
+    mine: dict[str, list] = {}
+    rec = inc = fact = fresh = 0
+    taken = [0] * len(d["fields"])
+    for source, count in d["runs"]:
+        for _ in range(count):
+            inc += d["rec"]["inc"][rec]
+            for kind in d["shapes"][d["rec"]["shape"][rec]]:
+                field, method, confidence, _ = d["kinds"][kind]
+                ref = d["refs"][fact]
+                text = None if ref == 0 else d["shared"][-ref - 1] if ref < 0 else d["ev"][fresh if ref == 1 else fresh - (ref - 1)]
+                fresh += ref == 1
+                if text and cols["org_name"][inc]:
+                    text = text.replace(offline.ORG, cols["org_name"][inc], 1)
+                mine.setdefault(ids[inc], []).append(
+                    (source, d["fields"][field], d["values"][field][taken[field]], d["methods"][method], confidence / 1000, text))
+                taken[field] += 1
+                fact += 1
+            rec += 1
+    checked = 0
+    for incident_id in ids[:20]:
+        detail = client.get(f"/api/incidents/{incident_id}").json()
+        theirs = [(r["source"], f["field"], f["value"], f["method"], round(f["confidence"], 3), f["evidence"] or None)
+                  for r in detail["source_records"] for f in r["facts"] if f["field"] in offline.FACT_FIELDS]
+        assert sorted(mine.get(incident_id, []), key=repr) == sorted(theirs, key=repr)
+        checked += len(theirs)
+    assert checked
+
+
+def test_snapshot_is_off_on_public_deployments(client, monkeypatch):
+    from breachcomber import config
+
+    monkeypatch.setattr(config, "PUBLIC", True)
+    assert client.get("/api/snapshot/core").status_code == 404
+    assert client.get("/api/meta").json()["snapshot"] is False

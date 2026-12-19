@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import config, db, taxonomy
@@ -589,6 +589,8 @@ def meta() -> dict:
             "runs": runs,
             "sources": sources,
             "last_update": last_update,
+            # Whether the whole-site snapshot can be exported from this server.
+            "snapshot": not config.PUBLIC,
             "start_date": config.START_DATE,
             "today": date.today().isoformat(),
         }
@@ -742,6 +744,22 @@ def uk_base_rates(date_from: Annotated[str | None, Query(alias="from", pattern=r
         q[r["breakdown"]] = int(r["value"])
     return {"categories": list(CATEGORIES), "quarters": sorted(quarters.values(), key=lambda q: q["quarter"]),
             "source": SOURCE, "url": PAGE}
+
+
+@app.get("/api/snapshot/{part}")
+def snapshot_part(part: Literal["core", "details"]) -> Response:
+    """The data packs the dashboard's "Export snapshot" builds its offline copy from
+    (see offline.py). They hold every incident, so a public deployment doesn't serve them."""
+    if config.PUBLIC:
+        raise HTTPException(404, "snapshots are off on public deployments")
+    from . import offline
+
+    with reading() as conn:
+        stamp, data = offline.cached(conn, part)
+    # The two packs only work as a pair from one build: the stamp lets the page check, and
+    # nothing may hand back an older copy of one of them.
+    return Response(data, media_type="application/octet-stream",
+                    headers={"X-Snapshot-Stamp": stamp, "Cache-Control": "no-store"})
 
 
 _dist = config.ROOT / "web" / "dist"
